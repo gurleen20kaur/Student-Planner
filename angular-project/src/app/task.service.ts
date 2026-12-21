@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core'; 
-import { Task, Priority, Status } from './app/models/task.model';
+import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { Task, Priority } from './models/task.model';
 
 @Injectable({ providedIn: 'root' })
 export class TaskListService {
@@ -12,9 +12,12 @@ export class TaskListService {
   }
 
   addTask(title: string, priority?: Priority, dueDate?: Date) {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+
     const task: Task = {
       id: crypto.randomUUID(),
-      title: title.trim(),
+      title: trimmed,
       completed: false,
       status: 'To Do',
       dueDate,
@@ -32,14 +35,16 @@ export class TaskListService {
   setDone(id: string, checked: boolean) {
     const updated: Task[] = this.tasks.map(t =>
       t.id === id
-        ? {
-          ...t,
-          status: checked ? 'Done' : 'Doing',
-          completed: checked,
-        }
+        ? { ...t, status: checked ? 'Done' : 'Doing', completed: checked }
         : t
     );
     this.tasksSubject.next(updated);
+  }
+
+  setPriority(id: string, priority: Priority | undefined) {
+    this.tasksSubject.next(
+      this.tasks.map(t => (t.id === id ? { ...t, priority } : t))
+    );
   }
 
   removeAll() {
@@ -50,4 +55,3 @@ export class TaskListService {
     this.tasksSubject.next(this.tasks.filter(t => t.status !== 'Done'));
   }
 }
-

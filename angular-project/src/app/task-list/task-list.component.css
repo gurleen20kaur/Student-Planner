@@ -49,7 +49,12 @@ form {
   height: 22px;
 }
 
-#taskListItem {
+.task-items {
+  list-style-type: none;
+  padding: 0;
+}
+
+.task-item {
   background-color: tan;
   padding: 12px 16px;
   border: 15px solid whitesmoke;
@@ -88,8 +93,16 @@ button {
   color: lightblue
 }
 
-span#title {
+.task-title {
   padding: 10px;
+}
+
+.task-title.done {
+  text-decoration: line-through;
+}
+
+.remove-btn {
+  margin-left: 2rem;
 }
 
 .action {
