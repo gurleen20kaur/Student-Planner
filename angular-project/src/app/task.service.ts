@@ -1,10 +1,12 @@
-import { Injectable } from '@angular/core'; 
-import { Task, Priority, Status } from './app/models/task.model';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { Task, Priority } from './models/task.model';
+import { TaskStorage } from './task-storage';
 
 @Injectable({ providedIn: 'root' })
 export class TaskListService {
-  private readonly tasksSubject = new BehaviorSubject<Task[]>([]);
+  private readonly storage = inject(TaskStorage);
+  private readonly tasksSubject = new BehaviorSubject<Task[]>(this.storage.load());
   readonly tasks$ = this.tasksSubject.asObservable();
 
   get tasks(): Task[] {
@@ -12,9 +14,12 @@ export class TaskListService {
   }
 
   addTask(title: string, priority?: Priority, dueDate?: Date) {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+
     const task: Task = {
       id: crypto.randomUUID(),
-      title: title.trim(),
+      title: trimmed,
       completed: false,
       status: 'To Do',
       dueDate,
@@ -22,32 +27,38 @@ export class TaskListService {
       createdAt: new Date(),
     };
 
-    this.tasksSubject.next([...this.tasks, task]);
+    this.commit([...this.tasks, task]);
   }
 
   removeTask(id: string) {
-    this.tasksSubject.next(this.tasks.filter(t => t.id !== id));
+    this.commit(this.tasks.filter(t => t.id !== id));
   }
 
   setDone(id: string, checked: boolean) {
-    const updated: Task[] = this.tasks.map(t =>
-      t.id === id
-        ? {
-          ...t,
-          status: checked ? 'Done' : 'Doing',
-          completed: checked,
-        }
-        : t
+    this.commit(
+      this.tasks.map(t =>
+        t.id === id
+          ? { ...t, status: checked ? 'Done' : 'Doing', completed: checked }
+          : t
+      )
     );
-    this.tasksSubject.next(updated);
+  }
+
+  setPriority(id: string, priority: Priority | undefined) {
+    this.commit(this.tasks.map(t => (t.id === id ? { ...t, priority } : t)));
   }
 
   removeAll() {
-    this.tasksSubject.next([]);
+    this.commit([]);
   }
 
   removeCompleted() {
-    this.tasksSubject.next(this.tasks.filter(t => t.status !== 'Done'));
+    this.commit(this.tasks.filter(t => t.status !== 'Done'));
+  }
+
+  /** Every change goes through here so it is published and saved together. */
+  private commit(tasks: Task[]) {
+    this.tasksSubject.next(tasks);
+    this.storage.save(tasks);
   }
 }
-

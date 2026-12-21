@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "student-planner",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "angular-project", "start", "--", "--port", "4200"],
+      "port": 4200
+    }
+  ]
+}

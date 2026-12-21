@@ -1,63 +1,65 @@
-<body>
-  <div class="page">
-    <h2>My Daily To-Do's</h2>
+<div class="page">
+  <h2>My Daily To-Do's</h2>
 
-    <div class="task-input">
-      <form (ngSubmit)="addTask()">
-        <input type="text"
-               [(ngModel)]="newTask"
-               name="task"
-               id="task-input"
-               placeholder="Enter a task"
-               required />
-        <select id="set-priority" [(ngModel)]="newPriority" form="taskInput" name="newPriority" title="Select Priority">
-          <option [ngValue]="'undefined'" disabled selected>Select Priority</option>
-          <option [ngValue]="'High'">High</option>
-          <option [ngValue]="'Medium'">Medium</option>
-          <option [ngValue]="'Low'">Low</option>
-        </select>
-        <!--A calendar icon to enter the due date
-        And a priority drop list-->
-        <mat-form-field>
-          <mat-label>Due Date</mat-label>
-          <input matInput [matDatepicker]="picker" name="dueDate" [(ngModel)]="newDueDate">
-          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-          <mat-datepicker #picker></mat-datepicker>
-        </mat-form-field>
-        <button id="AddTask" type="submit">Add Task</button>
-      </form>
-    </div>
+  <div class="task-input">
+    <form (ngSubmit)="addTask()">
+      <input type="text"
+             [(ngModel)]="newTask"
+             name="task"
+             id="task-input"
+             placeholder="Enter a task"
+             required />
+      <select id="set-priority" [(ngModel)]="newPriority" name="newPriority" title="Select Priority">
+        <option [ngValue]="undefined" disabled>Select Priority</option>
+        @for (p of priorities; track p) {
+        <option [ngValue]="p">{{ p }}</option>
+        }
+      </select>
+      <mat-form-field>
+        <mat-label>Due Date</mat-label>
+        <input matInput [matDatepicker]="picker" name="dueDate" [(ngModel)]="newDueDate">
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+      <button id="AddTask" type="submit">Add Task</button>
+    </form>
+  </div>
 
-    <p *ngIf="tasks.length === 0">
+  <div class="listToDos">
+    @if (tasks().length === 0) {
+    <p>
       No Tasks added yet<br />
       Add one now!
     </p>
-
-    <div class="listToDos">
-      @if(tasks.length > 0) {
-      <ul style="list-style-type: none;">
-        @for (task of tasks; track task.id) {
-        <li id="taskListItem">
-          <input type="checkbox" (change)="taskDone($event, task)" value="Doing" name="done" />
-          <span [style.textDecoration]="task.status === 'Done'? 'line-through': 'none'" id="title">{{ task.title }}</span>
-          @if(task.priority !=undefined) {
-          <select [(ngModel)]="task.priority" [name]="'priority-' + task.id">
-            <option [ngValue]="'High'">High</option>
-            <option [ngValue]="'Medium'">Medium</option>
-            <option [ngValue]="'Low'">Low</option>
-          </select>
+    } @else {
+    <ul class="task-items">
+      @for (task of tasks(); track task.id) {
+      <li class="task-item">
+        <input type="checkbox"
+               [checked]="task.completed"
+               (change)="taskDone($event, task)"
+               [attr.aria-label]="'Mark ' + task.title + ' done'" />
+        <span class="task-title" [class.done]="task.status === 'Done'">{{ task.title }}</span>
+        @if (task.priority) {
+        <select [ngModel]="task.priority"
+                (ngModelChange)="changePriority(task, $event)"
+                [name]="'priority-' + task.id"
+                title="Priority">
+          @for (p of priorities; track p) {
+          <option [ngValue]="p">{{ p }}</option>
           }
-          <span id="create">{{ task.createdAt | date: 'shortDate' }}</span>
-          <span id="due">{{ task.dueDate | date: 'shortDate'}}</span>
-          <button (click)="removeTask(task)" style="margin-left: 2rem;">Remove</button>
-        </li>
+        </select>
         }
-      </ul>
-      <div class="action">
-        <button id="remove-all" (click)="removeAllTasks()" type="button">Empty To Do List</button>
-        <button id="remove-completed" (click)="removeCompletedTasks()">Remove Completed Tasks</button>
-      </div>
-        }
+        <span class="task-created">{{ task.createdAt | date: 'shortDate' }}</span>
+        <span class="task-due">{{ task.dueDate | date: 'shortDate' }}</span>
+        <button type="button" class="remove-btn" (click)="removeTask(task)">Remove</button>
+      </li>
+      }
+    </ul>
+    <div class="action">
+      <button id="remove-all" type="button" (click)="removeAllTasks()">Empty To Do List</button>
+      <button id="remove-completed" type="button" (click)="removeCompletedTasks()">Remove Completed Tasks</button>
     </div>
+    }
   </div>
-</body>
+</div>
