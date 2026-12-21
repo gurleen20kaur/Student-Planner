@@ -56,14 +56,29 @@ form {
 
 .task-item {
   background-color: tan;
-  padding: 12px 16px;
-  border: 15px solid whitesmoke;
-  border-radius: 200px;
+  padding: 10px 16px;
+  border: 3px solid transparent;
+  border-radius: 18px;
   align-items: center;
-  margin: 0 auto;
+  margin: 6px auto;
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   width: 90%;
+}
 
+.task-item.overdue {
+  border-color: #c51a1a;
+  background-color: #f6d3d0;
+}
+
+.task-item.due-today {
+  border-color: #d98a00;
+  background-color: #fde9b8;
+}
+
+.task-item.is-done {
+  opacity: 0.7;
 }
 
 #AddTask {
@@ -102,7 +117,135 @@ button {
 }
 
 .remove-btn {
-  margin-left: 2rem;
+  margin-left: auto;
+  width: auto;
+}
+
+/* Small inline buttons (edit, sort direction, save, cancel...) */
+.small-btn {
+  width: auto;
+  height: 30px;
+  margin-right: 0;
+  padding: 0 12px;
+  background-color: #444;
+}
+
+.small-btn:hover,
+.remove-btn:hover {
+  filter: brightness(1.15);
+}
+
+.save-btn {
+  background-color: #1d7a3a;
+}
+
+.cancel-btn {
+  background-color: #777;
+}
+
+/* Status chip: click to move To Do -> Doing -> Done -> To Do */
+.status-chip {
+  width: auto;
+  height: 26px;
+  margin-right: 0;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-chip.status-todo { background-color: #6b6b6b; }
+.status-chip.status-doing { background-color: #1f6fb2; }
+.status-chip.status-done { background-color: #1d7a3a; }
+
+.course-badge,
+.priority-badge,
+.due-label {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: white;
+}
+
+.priority-badge[data-priority="High"] { background: #c51a1a; color: white; }
+.priority-badge[data-priority="Medium"] { background: #e0a100; color: black; }
+.priority-badge[data-priority="Low"] { background: #6aa84f; color: white; }
+
+.overdue-label { background: #c51a1a; color: white; font-weight: 600; }
+.today-label { background: #d98a00; color: black; font-weight: 600; }
+
+.task-created,
+.task-due {
+  font-size: 13px;
+}
+
+.task-due:empty {
+  display: none;
+}
+
+/* Filters / search / sort */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 0.5rem;
+}
+
+.toolbar-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.toolbar select,
+.search-input,
+#course-input,
+.edit-form input[type="text"],
+.edit-form select {
+  height: 32px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 0 8px;
+  background: white;
+}
+
+.search-input {
+  min-width: 220px;
+}
+
+#course-input {
+  height: 55px;
+  border-radius: 10px;
+  padding: 0 12px;
+  width: 160px;
+}
+
+.edit-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.edit-title {
+  flex: 1;
+  min-width: 180px;
+}
+
+.edit-due-field {
+  width: 170px;
+}
+
+.edit-error {
+  color: #a40000;
+  font-weight: 600;
+}
+
+.empty-state {
+  color: #333;
 }
 
 .action {

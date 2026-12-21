@@ -35,7 +35,7 @@ describe('LocalStorageTaskStorage', () => {
     storage.save([sample]);
     const [loaded] = storage.load();
 
-    expect(loaded).toEqual(sample);
+    expect(loaded).toEqual({ ...sample, course: undefined });
     expect(loaded.createdAt instanceof Date).toBeTrue();
     expect(loaded.dueDate instanceof Date).toBeTrue();
     expect(loaded.dueDate!.getTime()).toBe(sample.dueDate!.getTime());
@@ -93,6 +93,13 @@ describe('reviveTask', () => {
     expect(task!.completed).toBeFalse();
     expect(task!.priority).toBeUndefined();
     expect(task!.dueDate).toBeUndefined();
+  });
+
+  it('keeps a trimmed course and drops a blank or non-string one', () => {
+    const base = { id: 'a', title: 'T', createdAt: '2026-12-20T00:00:00Z' };
+    expect(reviveTask({ ...base, course: ' BIO 101 ' })!.course).toBe('BIO 101');
+    expect(reviveTask({ ...base, course: '  ' })!.course).toBeUndefined();
+    expect(reviveTask({ ...base, course: 7 })!.course).toBeUndefined();
   });
 
   it('derives completed from a Done status', () => {

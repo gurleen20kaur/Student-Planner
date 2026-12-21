@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +8,19 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { TaskListService } from '../task.service';
-import { Task, Priority } from '../models/task.model';
+import { Priority, PRIORITIES, Status, STATUSES, Task } from '../models/task.model';
+import {
+  applyQuery, DEFAULT_QUERY, dueState, DueState, PriorityFilter, SortDirection, SortKey, StatusFilter, TaskQuery,
+} from './task-filters';
+
+/** Working copy of a task while it is being edited. */
+interface EditDraft {
+  title: string;
+  status: Status;
+  priority: Priority | undefined;
+  dueDate: Date | null;
+  course: string;
+}
 
 @Component({
   selector: 'app-task-list',
@@ -21,39 +33,135 @@ export class TaskListComponent {
   private readonly taskListService = inject(TaskListService);
 
   readonly tasks = toSignal(this.taskListService.tasks$, { initialValue: [] as Task[] });
-  readonly priorities: Priority[] = ['High', 'Medium', 'Low'];
+  readonly priorities = PRIORITIES;
+  readonly statuses = STATUSES;
+  readonly sortOptions: { key: SortKey; label: string }[] = [
+    { key: 'createdAt', label: 'Created date' },
+    { key: 'dueDate', label: 'Due date' },
+    { key: 'priority', label: 'Priority' },
+  ];
 
+  // New task form
   newTask = '';
   newPriority: Priority | undefined = undefined;
-  newDueDate: Date | undefined = undefined;
+  newDueDate: Date | null = null;
+  newCourse = '';
+
+  // Filters and sorting
+  readonly query = signal<TaskQuery>({ ...DEFAULT_QUERY });
+  readonly visibleTasks = computed(() => applyQuery(this.tasks(), this.query()));
+  readonly isFiltered = computed(() => {
+    const q = this.query();
+    return q.status !== 'All' || q.priority !== 'All' || q.search.trim() !== '';
+  });
+
+  // Inline editing
+  readonly editingId = signal<string | null>(null);
+  draft: EditDraft = emptyDraft();
+  editError = '';
 
   addTask() {
-    if (!this.newTask.trim()) return;
-    this.taskListService.addTask(this.newTask, this.newPriority, this.newDueDate);
+    const added = this.taskListService.addTask({
+      title: this.newTask,
+      priority: this.newPriority,
+      dueDate: this.newDueDate ?? undefined,
+      course: this.newCourse,
+    });
+    if (!added) return;
 
     this.newTask = '';
     this.newPriority = undefined;
-    this.newDueDate = undefined;
+    this.newDueDate = null;
+    this.newCourse = '';
   }
 
-  removeTask(task: Task): void {
-    this.taskListService.removeTask(task.id);
-  }
-
+  // --- status ---
   taskDone(event: Event, task: Task) {
     const checked = (event.target as HTMLInputElement).checked;
     this.taskListService.setDone(task.id, checked);
   }
 
-  changePriority(task: Task, priority: Priority | undefined) {
-    this.taskListService.setPriority(task.id, priority);
+  advanceStatus(task: Task) {
+    this.taskListService.advanceStatus(task.id);
+  }
+
+  // --- filters ---
+  setStatusFilter(status: StatusFilter) { this.patchQuery({ status }); }
+  setPriorityFilter(priority: PriorityFilter) { this.patchQuery({ priority }); }
+  setSearch(search: string) { this.patchQuery({ search }); }
+  setSort(sortBy: SortKey) { this.patchQuery({ sortBy }); }
+  toggleDirection() {
+    this.patchQuery({ direction: this.query().direction === 'asc' ? 'desc' : 'asc' as SortDirection });
+  }
+  clearFilters() {
+    this.patchQuery({ status: 'All', priority: 'All', search: '' });
+  }
+
+  private patchQuery(changes: Partial<TaskQuery>) {
+    this.query.update(q => ({ ...q, ...changes }));
+  }
+
+  // --- due highlighting ---
+  dueState(task: Task): DueState {
+    return dueState(task);
+  }
+
+  // --- editing ---
+  startEdit(task: Task) {
+    this.editingId.set(task.id);
+    this.editError = '';
+    this.draft = {
+      title: task.title,
+      status: task.status,
+      priority: task.priority,
+      dueDate: task.dueDate ?? null,
+      course: task.course ?? '',
+    };
+  }
+
+  cancelEdit() {
+    this.editingId.set(null);
+    this.editError = '';
+    this.draft = emptyDraft();
+  }
+
+  saveEdit() {
+    const id = this.editingId();
+    if (!id) return;
+    if (!this.draft.title.trim()) {
+      this.editError = 'Title cannot be empty.';
+      return;
+    }
+    this.taskListService.updateTask(id, {
+      title: this.draft.title,
+      status: this.draft.status,
+      priority: this.draft.priority,
+      dueDate: this.draft.dueDate ?? undefined,
+      course: this.draft.course,
+    });
+    this.cancelEdit();
+  }
+
+  clearDraftDueDate() {
+    this.draft = { ...this.draft, dueDate: null };
+  }
+
+  // --- removal ---
+  removeTask(task: Task): void {
+    if (this.editingId() === task.id) this.cancelEdit();
+    this.taskListService.removeTask(task.id);
   }
 
   removeAllTasks() {
+    this.cancelEdit();
     this.taskListService.removeAll();
   }
 
   removeCompletedTasks() {
     this.taskListService.removeCompleted();
   }
+}
+
+function emptyDraft(): EditDraft {
+  return { title: '', status: 'To Do', priority: undefined, dueDate: null, course: '' };
 }

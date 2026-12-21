@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Priority, Status, Task } from './models/task.model';
+import { Priority, PRIORITIES, Status, STATUSES, Task } from './models/task.model';
 
 /**
  * Where TaskListService keeps tasks between visits.
@@ -14,9 +14,6 @@ export abstract class TaskStorage {
 }
 
 export const TASKS_STORAGE_KEY = 'student-planner.tasks.v1';
-
-const STATUSES: readonly Status[] = ['To Do', 'Doing', 'Done'];
-const PRIORITIES: readonly Priority[] = ['Low', 'Medium', 'High'];
 
 @Injectable({ providedIn: 'root' })
 export class LocalStorageTaskStorage extends TaskStorage {
@@ -64,9 +61,12 @@ export function reviveTask(value: unknown): Task | null {
   const status = STATUSES.includes(v['status'] as Status) ? (v['status'] as Status) : 'To Do';
   const priority = PRIORITIES.includes(v['priority'] as Priority) ? (v['priority'] as Priority) : undefined;
 
+  const course = typeof v['course'] === 'string' && v['course'].trim() ? v['course'].trim() : undefined;
+
   return {
     id: v['id'],
     title: v['title'],
+    course,
     completed: status === 'Done',
     status,
     priority,
