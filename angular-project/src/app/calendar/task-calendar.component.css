@@ -13,6 +13,7 @@
   display: flex;
   gap: 0.5rem;
   justify-content: flex-start;
+
 }
 
 button {
@@ -43,3 +44,8 @@ button {
     color: var(--c-on-primary);
     box-shadow: 0 6px 16px rgba(77, 47, 162, 0.3);
   }
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+}

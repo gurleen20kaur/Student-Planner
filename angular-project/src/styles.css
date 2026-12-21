@@ -89,3 +89,8 @@ input, select, textarea { background-color: var(--c-surface); color: var(--c-ink
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Completed tasks on the calendar (class set by task-events.ts) */
+.cal-task-done { opacity: 0.55; }
+.cal-week-view .cal-task-done .cal-event-title,
+.cal-day-view .cal-task-done .cal-event-title { text-decoration: line-through; }
