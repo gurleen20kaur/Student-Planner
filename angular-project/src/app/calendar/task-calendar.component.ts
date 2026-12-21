@@ -6,11 +6,15 @@ import {
   CalendarPreviousViewDirective, CalendarTodayDirective, CalendarView, CalendarWeekViewComponent, DateAdapter, provideCalendar,
 } from 'angular-calendar';
 import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
+import { addHours, endOfMonth, endOfWeek, format, setHours, startOfDay, startOfMonth, startOfWeek } from 'date-fns';
 
 import { TaskListService } from '../task.service';
+import { ScheduleService } from '../schedule.service';
 import { Task } from '../models/task.model';
-import { tasksToEvents } from './task-events';
+import { DayOfWeek, ScheduleBlock } from '../models/schedule-block.model';
+import { blocksToEvents, isBlock, tasksToEvents } from './task-events';
 import { TaskDialogComponent, TaskDialogData } from './task-dialog.component';
+import { BlockDialogComponent, BlockDialogData } from './block-dialog.component';
 
 const VIEW_LABELS: Record<CalendarView, string> = {
   [CalendarView.Month]: 'Month',
@@ -21,6 +25,7 @@ const VIEW_LABELS: Record<CalendarView, string> = {
 /**
  * The one calendar setup shared by the Calendar and Weekly pages:
  * shows every task with a due date, click a day to add a task due then, click a task to edit it.
+ * With `showSchedule`, weekly schedule blocks repeat on every week shown, and time slots add blocks.
  */
 @Component({
   selector: 'app-task-calendar',
@@ -34,19 +39,29 @@ const VIEW_LABELS: Record<CalendarView, string> = {
 })
 export class TaskCalendarComponent {
   private readonly taskListService = inject(TaskListService);
+  private readonly scheduleService = inject(ScheduleService);
   private readonly dialog = inject(MatDialog);
 
   /** Views this page offers; the first is shown initially. */
   readonly views = input<CalendarView[]>([CalendarView.Month, CalendarView.Day]);
+  /** Also show weekly schedule blocks, and let time-slot clicks add blocks instead of tasks. */
+  readonly showSchedule = input(false);
 
   readonly CalendarView = CalendarView;
   readonly labels = VIEW_LABELS;
   private readonly chosenView = signal<CalendarView | null>(null);
   readonly view = computed(() => this.chosenView() ?? this.views()[0]);
-  viewDate = new Date();
+  readonly viewDate = signal(new Date());
 
   private readonly tasks = toSignal(this.taskListService.tasks$, { initialValue: [] as Task[] });
-  readonly events = computed(() => tasksToEvents(this.tasks()));
+  private readonly blocks = toSignal(this.scheduleService.blocks$, { initialValue: [] as ScheduleBlock[] });
+  readonly events = computed<CalendarEvent<Task | ScheduleBlock>[]>(() => {
+    const taskEvents = tasksToEvents(this.tasks());
+    if (!this.showSchedule()) return taskEvents;
+    // Cover every day any view can show for viewDate (month grid incl. edge weeks), so blocks repeat wherever you navigate.
+    const d = this.viewDate();
+    return [...taskEvents, ...blocksToEvents(this.blocks(), startOfWeek(startOfMonth(d)), endOfWeek(endOfMonth(d)))];
+  });
 
   setView(view: CalendarView) {
     this.chosenView.set(view);
@@ -56,13 +71,44 @@ export class TaskCalendarComponent {
     this.open({ mode: 'add', date });
   }
 
-  edit(event: CalendarEvent<Task>) {
-    // meta is a snapshot from when events were built; look up the live task in case it changed since.
+  /** A time slot in week/day view: a schedule block when the schedule is shown, otherwise a task. */
+  slotClicked(date: Date) {
+    if (this.showSchedule()) this.addBlockAt(date);
+    else this.addOn(date);
+  }
+
+  /** "+ Add block": the shown day at 9:00. */
+  newBlock() {
+    this.addBlockAt(setHours(startOfDay(this.viewDate()), 9));
+  }
+
+  addBlockAt(date: Date) {
+    const end = addHours(date, 1);
+    this.openBlock({
+      mode: 'add',
+      dayOfWeek: date.getDay() as DayOfWeek,
+      start: format(date, 'HH:mm'),
+      // A slot in the last hour would end at midnight; cap it so the default is still a valid block.
+      end: end.getDate() === date.getDate() ? format(end, 'HH:mm') : '23:59',
+    });
+  }
+
+  edit(event: CalendarEvent<Task | ScheduleBlock>) {
+    // meta is a snapshot from when events were built; look up the live item in case it changed since.
+    if (isBlock(event.meta)) {
+      const block = this.scheduleService.blocks.find(b => b.id === event.meta!.id);
+      if (block) this.openBlock({ mode: 'edit', block });
+      return;
+    }
     const task = this.taskListService.tasks.find(t => t.id === event.meta?.id);
     if (task) this.open({ mode: 'edit', task });
   }
 
   private open(data: TaskDialogData) {
     this.dialog.open(TaskDialogComponent, { data, width: '440px', maxWidth: '95vw' });
+  }
+
+  private openBlock(data: BlockDialogData) {
+    this.dialog.open(BlockDialogComponent, { data, width: '480px', maxWidth: '95vw' });
   }
 }

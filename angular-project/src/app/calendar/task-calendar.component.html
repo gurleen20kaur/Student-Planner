@@ -4,29 +4,36 @@
     <button mwlCalendarToday [(viewDate)]="viewDate">Today</button>
     <button mwlCalendarNextView [view]="view()" [(viewDate)]="viewDate">Next</button>
   </div>
-  <h3>{{ viewDate | calendarDate: view() + 'ViewTitle' : 'en' }}</h3>
+  <h3>{{ viewDate() | calendarDate: view() + 'ViewTitle' : 'en' }}</h3>
   <div class="btn-container" id="view-btn">
     @for (v of views(); track v) {
     <button (click)="setView(v)" [class.active]="view() === v">{{ labels[v] }}</button>
     }
+    @if (showSchedule()) {
+    <button class="add-block-btn" (click)="newBlock()">+ Add block</button>
+    }
   </div>
+  @if (showSchedule()) {
+  <p class="hint">Click a time slot to add a class or study block, or a day heading to add a task due then. Click anything to edit it.</p>
+  } @else {
   <p class="hint">Click a day to add a task due then. Click a task to edit it.</p>
+  }
 
   @switch (view()) {
   @case (CalendarView.Month) {
-  <mwl-calendar-month-view [viewDate]="viewDate" [events]="events()"
+  <mwl-calendar-month-view [viewDate]="viewDate()" [events]="events()"
                            (dayClicked)="addOn($event.day.date)"
                            (eventClicked)="edit($event.event)" />
   }
   @case (CalendarView.Week) {
-  <mwl-calendar-week-view [viewDate]="viewDate" [events]="events()"
+  <mwl-calendar-week-view [viewDate]="viewDate()" [events]="events()"
                           (dayHeaderClicked)="addOn($event.day.date)"
-                          (hourSegmentClicked)="addOn($event.date)"
+                          (hourSegmentClicked)="slotClicked($event.date)"
                           (eventClicked)="edit($event.event)" />
   }
   @case (CalendarView.Day) {
-  <mwl-calendar-day-view [viewDate]="viewDate" [events]="events()"
-                         (hourSegmentClicked)="addOn($event.date)"
+  <mwl-calendar-day-view [viewDate]="viewDate()" [events]="events()"
+                         (hourSegmentClicked)="slotClicked($event.date)"
                          (eventClicked)="edit($event.event)" />
   }
   }

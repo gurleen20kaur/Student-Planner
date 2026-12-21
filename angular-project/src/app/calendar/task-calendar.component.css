@@ -49,3 +49,9 @@ button {
   margin: 0;
   font-size: 14px;
 }
+
+.add-block-btn {
+  background-color: var(--c-primary);
+  border-color: var(--c-primary);
+  color: var(--c-on-primary);
+}
