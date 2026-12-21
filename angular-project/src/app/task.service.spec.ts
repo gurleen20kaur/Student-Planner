@@ -1,12 +1,62 @@
 import { TestBed } from '@angular/core/testing';
 import { TaskListService } from './task.service';
+import { TaskStorage } from './task-storage';
+import { Task } from './models/task.model';
+
+class FakeTaskStorage extends TaskStorage {
+  saved: Task[] | null = null;
+  constructor(private initial: Task[] = []) { super(); }
+  load(): Task[] { return this.initial; }
+  save(tasks: Task[]): void { this.saved = tasks; }
+}
 
 describe('TaskListService', () => {
   let service: TaskListService;
+  let storage: FakeTaskStorage;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
+  function setup(initial: Task[] = []) {
+    storage = new FakeTaskStorage(initial);
+    TestBed.configureTestingModule({ providers: [{ provide: TaskStorage, useValue: storage }] });
     service = TestBed.inject(TaskListService);
+  }
+
+  beforeEach(() => setup());
+
+  it('loads saved tasks at start', () => {
+    TestBed.resetTestingModule();
+    const saved: Task = {
+      id: 's1', title: 'Saved', completed: false, status: 'To Do', createdAt: new Date(),
+    };
+    setup([saved]);
+    expect(service.tasks).toEqual([saved]);
+  });
+
+  it('saves after every change', () => {
+    service.addTask('A', 'Low');
+    expect(storage.saved).toEqual(service.tasks);
+
+    const id = service.tasks[0].id;
+    service.setPriority(id, 'High');
+    expect(storage.saved![0].priority).toBe('High');
+
+    service.setDone(id, true);
+    expect(storage.saved![0].status).toBe('Done');
+
+    service.removeCompleted();
+    expect(storage.saved).toEqual([]);
+
+    service.addTask('B');
+    service.removeTask(service.tasks[0].id);
+    expect(storage.saved).toEqual([]);
+
+    service.addTask('C');
+    service.removeAll();
+    expect(storage.saved).toEqual([]);
+  });
+
+  it('does not save when a blank title is ignored', () => {
+    service.addTask('  ');
+    expect(storage.saved).toBeNull();
   });
 
   it('starts empty', () => {
