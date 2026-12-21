@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Priority, PRIORITIES, Status, STATUSES, Task } from './models/task.model';
+import { UserService } from './user.service';
 
 /**
  * Where TaskListService keeps tasks between visits.
@@ -13,14 +14,19 @@ export abstract class TaskStorage {
   abstract save(tasks: Task[]): void;
 }
 
+/** Base key; each signed-in user's tasks live under `${TASKS_STORAGE_KEY}:${userId}`. */
 export const TASKS_STORAGE_KEY = 'student-planner.tasks.v1';
 
 @Injectable({ providedIn: 'root' })
 export class LocalStorageTaskStorage extends TaskStorage {
+  private readonly users = inject(UserService);
+
   load(): Task[] {
+    const key = this.users.storageKey(TASKS_STORAGE_KEY);
+    if (!key) return [];
     let raw: string | null;
     try {
-      raw = localStorage.getItem(TASKS_STORAGE_KEY);
+      raw = localStorage.getItem(key);
     } catch {
       return [];
     }
@@ -39,8 +45,10 @@ export class LocalStorageTaskStorage extends TaskStorage {
   }
 
   save(tasks: Task[]): void {
+    const key = this.users.storageKey(TASKS_STORAGE_KEY);
+    if (!key) return;
     try {
-      localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+      localStorage.setItem(key, JSON.stringify(tasks));
     } catch {
       console.warn('Tasks could not be saved to this browser.');
     }

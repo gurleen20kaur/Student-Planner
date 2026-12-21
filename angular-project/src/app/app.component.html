@@ -1,14 +1,20 @@
 <main>
   <div class="nav-bar">
     <h4 id="logo">Student Planner</h4>
-    <button id="UserLogin" type="button">UserLogin</button>
+    @if (users.current(); as user) {
+    <button id="UserLogin" type="button" (click)="openProfile()" [attr.aria-label]="'Profile: ' + user.name">{{ user.name }}</button>
+    } @else {
+    <a id="UserLogin" routerLink="/welcome">Sign in</a>
+    }
   </div>
+  @if (users.current(); as user) {
   <nav class="Tabs">
     <a routerLinkActive="active" routerLink="/dashboard" class="tab" id="dashboardTab">Dashboard</a>
     <a routerLinkActive="active" routerLink="/todo" class="tab" id="todoTab">My Daily To-Do's</a>
     <a routerLinkActive="active" routerLink="/calendar" class="tab" id="calendarTab">My Calendar</a>
     <a routerLinkActive="active" routerLink="/weekly-schedule" class="tab" id="weeklyTab">My Weekly Schedule</a>
   </nav>
-  <h1>Welcome {{ userName }} to your Task List!</h1>
+  <h1>Welcome {{ user.name }} to your Task List!</h1>
+  }
   <router-outlet></router-outlet>
 </main>

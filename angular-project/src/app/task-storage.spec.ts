@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { LocalStorageTaskStorage, TaskStorage, TASKS_STORAGE_KEY, reviveTask } from './task-storage';
 import { Task } from './models/task.model';
+import { UserService } from './user.service';
+import { clearPlannerStorage } from './user.service.spec';
 
 describe('LocalStorageTaskStorage', () => {
   let storage: LocalStorageTaskStorage;
+  let key: string;
 
   const sample: Task = {
     id: 'a1',
@@ -16,12 +19,23 @@ describe('LocalStorageTaskStorage', () => {
   };
 
   beforeEach(() => {
-    localStorage.removeItem(TASKS_STORAGE_KEY);
+    clearPlannerStorage();
     spyOn(console, 'warn');
+    TestBed.inject(UserService).signIn('Tester');
+    key = TestBed.inject(UserService).storageKey(TASKS_STORAGE_KEY)!;
     storage = TestBed.inject(LocalStorageTaskStorage);
   });
 
-  afterEach(() => localStorage.removeItem(TASKS_STORAGE_KEY));
+  afterEach(clearPlannerStorage);
+
+  it('saves under the signed-in user and does nothing when signed out', () => {
+    storage.save([sample]);
+    expect(localStorage.getItem(key)).toContain('Essay draft');
+    TestBed.inject(UserService).signOut();
+    expect(storage.load()).toEqual([]);
+    storage.save([]);
+    expect(localStorage.getItem(key)).toContain('Essay draft');
+  });
 
   it('is the default TaskStorage', () => {
     expect(TestBed.inject(TaskStorage)).toBe(storage);
@@ -49,19 +63,19 @@ describe('LocalStorageTaskStorage', () => {
   });
 
   it('returns an empty list for corrupt JSON', () => {
-    localStorage.setItem(TASKS_STORAGE_KEY, '{not json');
+    localStorage.setItem(key, '{not json');
     expect(storage.load()).toEqual([]);
     expect(console.warn).toHaveBeenCalled();
   });
 
   it('returns an empty list when the saved value is not an array', () => {
-    localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ id: 'a1' }));
+    localStorage.setItem(key, JSON.stringify({ id: 'a1' }));
     expect(storage.load()).toEqual([]);
   });
 
   it('drops unusable entries and keeps valid ones', () => {
     localStorage.setItem(
-      TASKS_STORAGE_KEY,
+      key,
       JSON.stringify([
         null,
         42,

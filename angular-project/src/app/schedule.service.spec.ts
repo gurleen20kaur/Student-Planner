@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { blocksOverlap, occurrences, ScheduleService, validateBlock } from './schedule.service';
 import { LocalStorageScheduleStorage, reviveBlock, SCHEDULE_STORAGE_KEY, ScheduleStorage } from './schedule-storage';
 import { NewBlock, ScheduleBlock } from './models/schedule-block.model';
+import { UserService } from './user.service';
+import { clearPlannerStorage } from './user.service.spec';
 
 class MemoryStorage extends ScheduleStorage {
   saved: ScheduleBlock[] = [];
@@ -110,10 +112,17 @@ describe('occurrences (weekly repeat)', () => {
 });
 
 describe('schedule storage', () => {
-  afterEach(() => localStorage.removeItem(SCHEDULE_STORAGE_KEY));
+  let key: string;
+  const storage = () => TestBed.inject(LocalStorageScheduleStorage);
+  beforeEach(() => {
+    clearPlannerStorage();
+    TestBed.inject(UserService).signIn('Tester');
+    key = TestBed.inject(UserService).storageKey(SCHEDULE_STORAGE_KEY)!;
+  });
+  afterEach(clearPlannerStorage);
 
   it('round-trips blocks through localStorage', () => {
-    const s = new LocalStorageScheduleStorage();
+    const s = storage();
     const blocks: ScheduleBlock[] = [{ ...lecture, id: 'x', location: 'Room 204', color: undefined }];
     s.save(blocks);
     expect(s.load()).toEqual(blocks.map(b => ({ ...b, color: undefined })));
@@ -121,10 +130,10 @@ describe('schedule storage', () => {
 
   it('ignores corrupt or invalid saved data', () => {
     spyOn(console, 'warn');
-    localStorage.setItem(SCHEDULE_STORAGE_KEY, '{nope');
-    expect(new LocalStorageScheduleStorage().load()).toEqual([]);
-    localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify([{ ...lecture, id: 'a' }, { ...lecture, id: 'b', end: '09:00' }, 'junk']));
-    expect(new LocalStorageScheduleStorage().load().map(b => b.id)).toEqual(['a']);
+    localStorage.setItem(key, '{nope');
+    expect(storage().load()).toEqual([]);
+    localStorage.setItem(key, JSON.stringify([{ ...lecture, id: 'a' }, { ...lecture, id: 'b', end: '09:00' }, 'junk']));
+    expect(storage().load().map(b => b.id)).toEqual(['a']);
   });
 
   it('defaults an unknown type to other', () => {

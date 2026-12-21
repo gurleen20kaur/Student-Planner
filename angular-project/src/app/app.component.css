@@ -26,6 +26,10 @@ h1 {
 }
 
 #UserLogin {
+  padding: 0.4rem 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
   justify-content: right;
   display: block;
   nav-right: initial;

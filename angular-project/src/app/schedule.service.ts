@@ -3,6 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 import { addDays, startOfDay } from 'date-fns';
 import { isTime, NewBlock, ScheduleBlock } from './models/schedule-block.model';
 import { ScheduleStorage } from './schedule-storage';
+import { UserService } from './user.service';
 
 export type BlockResult = { ok: true; block: ScheduleBlock } | { ok: false; error: string };
 type Slot = Pick<ScheduleBlock, 'dayOfWeek' | 'start' | 'end'>;
@@ -13,6 +14,11 @@ export class ScheduleService {
   private readonly storage = inject(ScheduleStorage);
   private readonly blocksSubject = new BehaviorSubject<ScheduleBlock[]>(this.storage.load());
   readonly blocks$ = this.blocksSubject.asObservable();
+
+  constructor() {
+    // Root service lives for the app's lifetime, so this subscription never needs tearing down.
+    inject(UserService).changed$.subscribe(() => this.blocksSubject.next(this.storage.load()));
+  }
 
   get blocks(): ScheduleBlock[] {
     return this.blocksSubject.value;

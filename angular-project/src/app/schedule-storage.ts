@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { BLOCK_TYPES, BlockType, DayOfWeek, isTime, ScheduleBlock } from './models/schedule-block.model';
+import { UserService } from './user.service';
 
 /** Where ScheduleService keeps blocks between visits; same shape as TaskStorage. */
 @Injectable({ providedIn: 'root', useFactory: () => inject(LocalStorageScheduleStorage) })
@@ -10,14 +11,19 @@ export abstract class ScheduleStorage {
   abstract save(blocks: ScheduleBlock[]): void;
 }
 
+/** Base key; each signed-in user's blocks live under `${SCHEDULE_STORAGE_KEY}:${userId}`. */
 export const SCHEDULE_STORAGE_KEY = 'student-planner.schedule.v1';
 
 @Injectable({ providedIn: 'root' })
 export class LocalStorageScheduleStorage extends ScheduleStorage {
+  private readonly users = inject(UserService);
+
   load(): ScheduleBlock[] {
+    const key = this.users.storageKey(SCHEDULE_STORAGE_KEY);
+    if (!key) return [];
     let parsed: unknown;
     try {
-      const raw = localStorage.getItem(SCHEDULE_STORAGE_KEY);
+      const raw = localStorage.getItem(key);
       if (!raw) return [];
       parsed = JSON.parse(raw);
     } catch {
@@ -29,8 +35,10 @@ export class LocalStorageScheduleStorage extends ScheduleStorage {
   }
 
   save(blocks: ScheduleBlock[]): void {
+    const key = this.users.storageKey(SCHEDULE_STORAGE_KEY);
+    if (!key) return;
     try {
-      localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(blocks));
+      localStorage.setItem(key, JSON.stringify(blocks));
     } catch {
       console.warn('Schedule could not be saved to this browser.');
     }

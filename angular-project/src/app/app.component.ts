@@ -1,5 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { UserService } from './user.service';
+import { ProfileDialogComponent } from './welcome/profile-dialog.component';
 
 @Component({
   selector: 'app-root',
@@ -8,5 +11,10 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
   styleUrl: './app.component.css'
 })
 export class AppComponent {
-  userName = 'Gurleen';
+  readonly users = inject(UserService);
+  private readonly dialog = inject(MatDialog);
+
+  openProfile() {
+    this.dialog.open(ProfileDialogComponent, { width: '440px', maxWidth: '95vw' });
+  }
 }

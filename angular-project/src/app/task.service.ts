@@ -2,12 +2,18 @@ import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { NewTask, Priority, Status, STATUSES, Task, TaskChanges } from './models/task.model';
 import { TaskStorage } from './task-storage';
+import { UserService } from './user.service';
 
 @Injectable({ providedIn: 'root' })
 export class TaskListService {
   private readonly storage = inject(TaskStorage);
   private readonly tasksSubject = new BehaviorSubject<Task[]>(this.storage.load());
   readonly tasks$ = this.tasksSubject.asObservable();
+
+  constructor() {
+    // Root service lives for the app's lifetime, so this subscription never needs tearing down.
+    inject(UserService).changed$.subscribe(() => this.tasksSubject.next(this.storage.load()));
+  }
 
   get tasks(): Task[] {
     return this.tasksSubject.value;
