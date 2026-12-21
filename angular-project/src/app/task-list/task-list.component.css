@@ -1,6 +1,6 @@
 
 .page {
-  background-color: whitesmoke;
+  background-color: var(--c-cream);
   padding: 2rem;
   border-radius: 10px;
   max-width: 1450px;
@@ -25,25 +25,23 @@ form {
 #set-priority {
   width: 160px;
   height: 55px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--c-line);
   border-radius: 10px;
   padding: 0 10px;
-  background: white;
+  background: var(--c-surface);
 }
 
 .task-input {
   flex: 1;
   height: 55px;
   padding: 0 14px;
-  border: 1px #ddd;
   border-radius: 10px;
-  font-size: 14px;
 }
 
 #task-input {
   flex: 1;
   padding: 1rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--c-line);
   border-radius: 10px;
   margin: 0 auto;
   height: 22px;
@@ -55,7 +53,7 @@ form {
 }
 
 .task-item {
-  background-color: tan;
+  background-color: var(--c-surface);
   padding: 10px 16px;
   border: 3px solid transparent;
   border-radius: 18px;
@@ -68,13 +66,13 @@ form {
 }
 
 .task-item.overdue {
-  border-color: #c51a1a;
-  background-color: #f6d3d0;
+  border-color: var(--c-rose);
+  background-color: color-mix(in srgb, var(--c-rose) 22%, var(--c-cream));
 }
 
 .task-item.due-today {
-  border-color: #d98a00;
-  background-color: #fde9b8;
+  border-color: var(--c-accent);
+  background-color: color-mix(in srgb, var(--c-accent) 25%, var(--c-cream));
 }
 
 .task-item.is-done {
@@ -84,8 +82,8 @@ form {
 #AddTask {
   padding: 0.5rem 1rem;
   height: 55px;
-  background-color: #007acc;
-  color: white;
+  background-color: var(--c-primary);
+  color: var(--c-on-primary);
   border: none;
   border-radius: 10px;
   cursor: pointer;
@@ -96,16 +94,15 @@ button {
   margin-right: 20px;
   height: 30px;
   width: 160px;
-  background-color: #b61818;
-  color: white;
+  background-color: var(--c-rose-soft);
+  color: var(--c-ink);
   border: none;
   border-radius: 999px;
   cursor: pointer;
 }
 
 #AddTask:hover {
-  background-color: #005fa3;
-  color: lightblue
+  filter: brightness(1.2);
 }
 
 .task-title {
@@ -119,15 +116,16 @@ button {
 .remove-btn {
   margin-left: auto;
   width: auto;
+  border: 1px solid var(--c-rose);
 }
 
-/* Small inline buttons (edit, sort direction, save, cancel...) */
 .small-btn {
   width: auto;
   height: 30px;
   margin-right: 0;
   padding: 0 12px;
-  background-color: #444;
+  background-color: var(--c-primary);
+  color: var(--c-on-primary);
 }
 
 .small-btn:hover,
@@ -136,14 +134,15 @@ button {
 }
 
 .save-btn {
-  background-color: #1d7a3a;
+  background-color: var(--c-green);
+  color: var(--c-ink);
 }
 
 .cancel-btn {
-  background-color: #777;
+  background-color: var(--c-accent);
+  color: var(--c-ink);
 }
 
-/* Status chip: click to move To Do -> Doing -> Done -> To Do */
 .status-chip {
   width: auto;
   height: 26px;
@@ -153,9 +152,9 @@ button {
   font-weight: 600;
 }
 
-.status-chip.status-todo { background-color: #6b6b6b; }
-.status-chip.status-doing { background-color: #1f6fb2; }
-.status-chip.status-done { background-color: #1d7a3a; }
+.status-chip.status-todo { background-color: var(--c-primary); color: var(--c-on-primary); }
+.status-chip.status-doing { background-color: var(--c-accent); color: var(--c-ink); }
+.status-chip.status-done { background-color: var(--c-green); color: var(--c-ink); }
 
 .course-badge,
 .priority-badge,
@@ -163,15 +162,15 @@ button {
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: white;
+  background: var(--c-surface);
 }
 
-.priority-badge[data-priority="High"] { background: #c51a1a; color: white; }
-.priority-badge[data-priority="Medium"] { background: #e0a100; color: black; }
-.priority-badge[data-priority="Low"] { background: #6aa84f; color: white; }
+.priority-badge[data-priority="High"] { background: var(--c-rose-soft); color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-rose); }
+.priority-badge[data-priority="Medium"] { background: var(--c-accent); color: var(--c-ink); }
+.priority-badge[data-priority="Low"] { background: var(--c-green); color: var(--c-ink); }
 
-.overdue-label { background: #c51a1a; color: white; font-weight: 600; }
-.today-label { background: #d98a00; color: black; font-weight: 600; }
+.overdue-label { background: var(--c-rose-soft); color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-rose); font-weight: 600; }
+.today-label { background: var(--c-accent); color: var(--c-ink); font-weight: 600; }
 
 .task-created,
 .task-due {
@@ -182,7 +181,6 @@ button {
   display: none;
 }
 
-/* Filters / search / sort */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -204,10 +202,10 @@ button {
 .edit-form input[type="text"],
 .edit-form select {
   height: 32px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--c-line);
   border-radius: 8px;
   padding: 0 8px;
-  background: white;
+  background: var(--c-surface);
 }
 
 .search-input {
@@ -240,12 +238,12 @@ button {
 }
 
 .edit-error {
-  color: #a40000;
+  color: var(--c-primary);
   font-weight: 600;
 }
 
 .empty-state {
-  color: #333;
+  color: var(--c-ink);
 }
 
 .action {
@@ -260,9 +258,9 @@ button {
   min-width: 200px;
   padding: 0px 22px;
   border-radius: 999px;
-  border: none;
-  background-color: #c51a1a;
-  color: white;
+  background-color: var(--c-rose-soft);
+  color: var(--c-ink);
+  border: 1px solid var(--c-rose);
   font-weight: 600;
   cursor: pointer;
   align-items: center;

@@ -1,25 +1,21 @@
 main {
   padding: 0;
   font-family: 'Segoe UI', sans-serif;
-  background-color: #c85858b8;
+  background-color: var(--c-primary);
   min-height: 100vh;
   margin: 0;
 }
 
 h1 {
-  color: #a41515;
+  color: var(--c-cream);
   text-align: center;
 }
 
-p {
-  color: #4cff00;
-}
-
 .nav-bar {
-  background-color: aliceblue;
+  background-color: var(--c-cream);
   display: flex;
   justify-content: space-between;
-  border: 15px solid aliceblue;
+  border: 15px solid var(--c-cream);
   padding: 5px;
 }
 
@@ -35,14 +31,17 @@ p {
   nav-right: initial;
   margin: 20px 10px;
   border-radius: 999px;
+  border: 1px solid var(--c-primary);
+  background-color: var(--c-surface);
+  color: var(--c-primary);
 }
 
 .Tabs {
   display: flex;
   justify-content: space-evenly;
-  border-bottom: 2px solid #ccc;
+  border-bottom: 2px solid var(--c-accent);
   margin-bottom: 1rem;
-  background-color: aliceblue;
+  background-color: var(--c-cream);
   padding: 10px;
 }
 
@@ -53,12 +52,12 @@ p {
   margin-bottom: 0;
   text-decoration: none;
   text-decoration-line: none;
-  color: black;
+  color: var(--c-ink);
   position: relative;
   z-index: 10;
   pointer-events: auto;
-  background-color: ghostwhite;
-  box-shadow: inset 0.5px 0 0 1px #ccc;
+  background-color: var(--c-surface);
+  box-shadow: inset 0.5px 0 0 1px var(--c-line);
   border-radius: 999px;
   padding: 1rem 2rem;
   cursor: pointer;
@@ -67,12 +66,12 @@ p {
 }
 
   .tab.active {
-    background-color: cornflowerblue;
-    color: whitesmoke;
+    background-color: var(--c-primary);
+    color: var(--c-on-primary);
     box-shadow: 0.5px;
   }
 
   .tab:hover {
-    background-color: azure;
-    color: black;
+    background-color: var(--c-accent);
+    color: var(--c-ink);
   }

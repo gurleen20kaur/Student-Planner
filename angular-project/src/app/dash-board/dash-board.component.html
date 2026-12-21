@@ -1,11 +1,72 @@
 <div class="page">
-  <p>Welcome to the DashBoard!</p>
-  Here is an overview of your Planner
+  <h2>Dashboard</h2>
 
-  <div class="task-overview">
-    <div class="total-tasks-display">
-      <h4>Total Tasks</h4>
-      <span class="total-tasks-count">{{ numOfTasks() }}</span>
-    </div>
+  @if (total() === 0) {
+  <div class="empty-state">
+    <p>No tasks yet. Your overview will appear here once you add some.</p>
+    <a routerLink="/todo" class="cta">Add your first task</a>
   </div>
+  } @else {
+  <section class="stats" aria-label="Task counts">
+    <div class="stat total-tasks-display">
+      <h4>Total Tasks</h4>
+      <span class="stat-value total-tasks-count">{{ total() }}</span>
+    </div>
+    @for (s of statusCounts(); track s.status) {
+    <div class="stat status-stat" [attr.data-status]="s.status">
+      <h4>{{ s.status }}</h4>
+      <span class="stat-value">{{ s.count }}</span>
+    </div>
+    }
+  </section>
+
+  <section class="card progress-card" aria-label="Completion">
+    <div class="progress-head">
+      <h3>Completion</h3>
+      <span class="progress-text">{{ doneCount() }} of {{ total() }} done ({{ percentDone() }}%)</span>
+    </div>
+    <div class="progress-track"
+         role="progressbar"
+         aria-label="Tasks completed"
+         aria-valuemin="0"
+         aria-valuemax="100"
+         [attr.aria-valuenow]="percentDone()">
+      <div class="progress-fill" [style.width.%]="percentDone()"></div>
+    </div>
+  </section>
+
+  <section class="card priority-card" aria-label="Tasks by priority">
+    <h3>By priority</h3>
+    <ul class="priority-list">
+      @for (p of priorityCounts(); track p.priority) {
+      <li class="priority-row" [attr.data-priority]="p.priority">
+        <span class="priority-name">{{ p.priority }}</span>
+        <span class="priority-bar"><span class="priority-bar-fill" [style.width.%]="total() ? (p.count / total()) * 100 : 0"></span></span>
+        <span class="priority-count">{{ p.count }}</span>
+      </li>
+      }
+    </ul>
+  </section>
+
+  <div class="due-lists">
+    @for (sec of dueSections(); track sec.key) {
+    <section class="card due-card" [attr.data-section]="sec.key" [attr.aria-label]="sec.title">
+      <h3>{{ sec.title }} <span class="count-badge">{{ sec.tasks.length }}</span></h3>
+      @if (sec.tasks.length === 0) {
+      <p class="none">{{ sec.empty }}</p>
+      } @else {
+      <ul class="due-list">
+        @for (t of sec.tasks; track t.id) {
+        <li class="due-item">
+          <span class="due-title">{{ t.title }}</span>
+          @if (t.course) { <span class="due-course">{{ t.course }}</span> }
+          <span class="due-date">{{ t.dueDate | date: 'EEE MMM d' }}</span>
+        </li>
+        }
+      </ul>
+      }
+    </section>
+    }
+  </div>
+  }
 </div>

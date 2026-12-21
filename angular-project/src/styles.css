@@ -1,5 +1,91 @@
 /* You can add global styles to this file, and also import other style files */
 @import "../node_modules/angular-calendar/css/angular-calendar.css";
 
+/* Palette: every colour in the app is one of these five, or a mix of them. */
+:root {
+  --c-primary: #4D2FA2; /* purple: brand, text, primary actions, To Do */
+  --c-accent: #73C5E2;  /* sky: Doing, due today, Medium */
+  --c-rose: #D08093;    /* rose: overdue, High, destructive */
+  --c-cream: #EDF5D6;   /* cream: page surfaces, text on purple */
+  --c-green: #81CD6A;   /* green: Done, progress, Low */
+
+  --c-ink: var(--c-primary);
+  --c-on-primary: var(--c-cream);
+  --c-surface: color-mix(in srgb, var(--c-accent) 12%, var(--c-cream));   /* cards and rows on the cream page */
+  --c-hover: color-mix(in srgb, var(--c-accent) 30%, var(--c-cream));
+  --c-line: color-mix(in srgb, var(--c-primary) 25%, var(--c-cream));
+  /* rose is too light for small purple text (3.6:1), so rose items use this tint + a rose border */
+  --c-rose-soft: color-mix(in srgb, var(--c-rose) 35%, var(--c-cream));
+  --c-shadow: rgba(77, 47, 162, 0.12); /* primary at 12% */
+}
+
+/* Angular Material (prebuilt theme) mapped onto the palette */
+html {
+  color-scheme: light;
+  --mat-sys-primary: var(--c-primary);
+  --mat-sys-on-primary: var(--c-cream);
+  --mat-sys-primary-container: var(--c-accent);
+  --mat-sys-on-primary-container: var(--c-primary);
+  --mat-sys-secondary: var(--c-primary);
+  --mat-sys-on-secondary: var(--c-cream);
+  --mat-sys-secondary-container: var(--c-accent);
+  --mat-sys-on-secondary-container: var(--c-primary);
+  --mat-sys-tertiary: var(--c-green);
+  --mat-sys-on-tertiary: var(--c-primary);
+  --mat-sys-background: var(--c-cream);
+  --mat-sys-on-background: var(--c-primary);
+  --mat-sys-surface: var(--c-cream);
+  --mat-sys-surface-bright: var(--c-cream);
+  --mat-sys-surface-dim: var(--c-hover);
+  --mat-sys-surface-container-lowest: var(--c-cream);
+  --mat-sys-surface-container-low: var(--c-surface);
+  --mat-sys-surface-container: var(--c-surface);
+  --mat-sys-surface-container-high: var(--c-surface);
+  --mat-sys-surface-container-highest: var(--c-surface);
+  --mat-sys-surface-variant: var(--c-surface);
+  --mat-sys-on-surface: var(--c-primary);
+  --mat-sys-on-surface-variant: var(--c-primary);
+  --mat-sys-outline: var(--c-primary);
+  --mat-sys-outline-variant: var(--c-line);
+  --mat-sys-inverse-surface: var(--c-primary);
+  --mat-sys-inverse-on-surface: var(--c-cream);
+  --mat-sys-error: var(--c-rose);
+  --mat-sys-on-error: var(--c-primary);
+  --mat-sys-shadow: var(--c-primary);
+  --mat-sys-scrim: var(--c-primary);
+}
+
+body { background: var(--c-cream); color: var(--c-ink); }
+input, select, textarea { background-color: var(--c-surface); color: var(--c-ink); accent-color: var(--c-primary); }
+
+/* angular-calendar mapped onto the palette */
+.cal-month-view, .cal-week-view { background-color: var(--c-cream); color: var(--c-ink); }
+.cal-month-view .cal-days, .cal-month-view .cal-days .cal-cell-row,
+.cal-week-view, .cal-week-view .cal-day-headers, .cal-week-view .cal-all-day-events,
+.cal-week-view .cal-time-events { border-color: var(--c-line); }
+.cal-month-view .cal-day-cell:not(:last-child),
+.cal-week-view .cal-day-headers .cal-header:not(:last-child) { border-right-color: var(--c-line); }
+.cal-week-view .cal-day-headers .cal-header:first-child,
+.cal-week-view .cal-day-column { border-left-color: var(--c-line); }
+.cal-week-view .cal-hour:not(:last-child) .cal-hour-segment,
+.cal-week-view .cal-hour:last-child :not(:last-child) .cal-hour-segment { border-bottom-color: var(--c-line); }
+.cal-month-view .cal-cell-row:hover, .cal-week-view .cal-hour-odd { background-color: var(--c-surface); }
+.cal-month-view .cal-cell-row .cal-cell:hover, .cal-month-view .cal-cell.cal-has-events.cal-open,
+.cal-week-view .cal-day-headers .cal-header:hover, .cal-week-view .cal-drag-over .cal-hour-segment,
+.cal-week-view .cal-time-events .cal-day-columns:not(.cal-resize-active) .cal-hour-segment:hover { background-color: var(--c-hover); }
+.cal-month-view .cal-day-cell.cal-today, .cal-week-view .cal-header.cal-today { background-color: color-mix(in srgb, var(--c-green) 30%, var(--c-cream)); }
+.cal-month-view .cal-day-cell.cal-weekend .cal-day-number,
+.cal-week-view .cal-header.cal-weekend span { color: var(--c-primary); }
+.cal-month-view .cal-day-badge { background-color: var(--c-primary); color: var(--c-cream); }
+.cal-month-view .cal-event { background-color: var(--c-accent); border-color: var(--c-primary); }
+.cal-week-view .cal-event { background-color: var(--c-accent); border-color: var(--c-primary); color: var(--c-primary); }
+.cal-month-view .cal-open-day-events { background-color: var(--c-primary); color: var(--c-cream); box-shadow: inset 0 0 15px 0 var(--c-shadow); }
+.cal-week-view .cal-current-time-marker { background-color: var(--c-rose); }
+.cal-tooltip-inner { background-color: var(--c-primary); color: var(--c-cream); }
+.cal-tooltip.cal-tooltip-top .cal-tooltip-arrow { border-top-color: var(--c-primary); }
+.cal-tooltip.cal-tooltip-right .cal-tooltip-arrow { border-right-color: var(--c-primary); }
+.cal-tooltip.cal-tooltip-bottom .cal-tooltip-arrow { border-bottom-color: var(--c-primary); }
+.cal-tooltip.cal-tooltip-left .cal-tooltip-arrow { border-left-color: var(--c-primary); }
+
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
