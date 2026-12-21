@@ -6,6 +6,7 @@ import { TaskDialogComponent, TaskDialogData } from './task-dialog.component';
 import { TaskListService } from '../task.service';
 import { TaskStorage } from '../task-storage';
 import { Task } from '../models/task.model';
+import { ConfirmService } from '../shared/confirm-dialog.component';
 
 class MemoryStorage extends TaskStorage {
   load(): Task[] { return []; }
@@ -16,6 +17,7 @@ describe('TaskDialogComponent', () => {
   let fixture: ComponentFixture<TaskDialogComponent>;
   let service: TaskListService;
   let close: jasmine.Spy;
+  let confirmAnswer = true;
 
   async function open(data: (s: TaskListService) => TaskDialogData) {
     close = jasmine.createSpy('close');
@@ -25,6 +27,7 @@ describe('TaskDialogComponent', () => {
         { provide: TaskStorage, useValue: new MemoryStorage() },
         { provide: MatDialogRef, useValue: { close } },
         { provide: MAT_DIALOG_DATA, useFactory: () => data(inject(TaskListService)) },
+        { provide: ConfirmService, useValue: { ask: async () => confirmAnswer } },
       ],
     });
     service = TestBed.inject(TaskListService);
@@ -77,9 +80,17 @@ describe('TaskDialogComponent', () => {
     expect(service.tasks[0]).toEqual(jasmine.objectContaining({ title: 'Final essay', status: 'Done', priority: 'Low' }));
   });
 
-  it('deletes a task', async () => {
+  it('deletes a task only after the user confirms', async () => {
     await open(s => ({ mode: 'edit', task: s.addTask({ title: 'Essay' })! }));
+    confirmAnswer = false;
     click('.dlg-delete');
+    await fixture.whenStable();
+    expect(service.tasks.length).toBe(1);
+    expect(close).not.toHaveBeenCalled();
+
+    confirmAnswer = true;
+    click('.dlg-delete');
+    await fixture.whenStable();
     expect(service.tasks).toEqual([]);
     expect(close).toHaveBeenCalled();
   });

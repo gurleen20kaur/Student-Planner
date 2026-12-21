@@ -2,6 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { addDays, endOfDay, isAfter } from 'date-fns';
 
 import { TaskListService } from '../task.service';
@@ -10,7 +12,7 @@ import { dueState, sortTasks } from '../task-list/task-filters';
 
 @Component({
   selector: 'app-dash-board',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule],
   templateUrl: './dash-board.component.html',
   styleUrl: './dash-board.component.css'
 })

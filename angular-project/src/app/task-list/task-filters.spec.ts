@@ -1,5 +1,5 @@
 import { Task } from '../models/task.model';
-import { applyQuery, DEFAULT_QUERY, dueState, filterTasks, sortTasks } from './task-filters';
+import { applyQuery, DEFAULT_QUERY, dueSoon, dueState, filterTasks, reminderText, sortTasks } from './task-filters';
 
 let seq = 0;
 function task(overrides: Partial<Task>): Task {
@@ -109,5 +109,25 @@ describe('task filters', () => {
     ];
     const result = applyQuery(list, { status: 'All', priority: 'High', search: 'bio', sortBy: 'dueDate', direction: 'asc' });
     expect(result.map(t => t.title)).toEqual(['bio early', 'bio late']);
+  });
+
+  describe('dueSoon reminders', () => {
+    it('includes unfinished tasks due today or tomorrow, soonest first', () => {
+      const list = [
+        task({ title: 'tomorrow', dueDate: new Date(2026, 11, 22) }),
+        task({ title: 'today', dueDate: new Date(2026, 11, 21) }),
+        task({ title: 'in two days', dueDate: new Date(2026, 11, 23) }),
+        task({ title: 'yesterday', dueDate: new Date(2026, 11, 20) }),
+        task({ title: 'done today', dueDate: new Date(2026, 11, 21), status: 'Done' }),
+        task({ title: 'undated' }),
+      ];
+      expect(dueSoon(list, now).map(t => t.title)).toEqual(['today', 'tomorrow']);
+    });
+
+    it('names two tasks and counts the rest', () => {
+      const due = [task({ title: 'A' }), task({ title: 'B' }), task({ title: 'C' })];
+      expect(reminderText(due)).toBe('3 tasks are due within 24 hours: “A”, “B” and 1 more');
+      expect(reminderText(due.slice(0, 1))).toBe('1 task is due within 24 hours: “A”');
+    });
   });
 });

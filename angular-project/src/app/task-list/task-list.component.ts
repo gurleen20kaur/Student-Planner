@@ -6,6 +6,8 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatButtonModule } from '@angular/material/button';
+import { ConfirmService } from '../shared/confirm-dialog.component';
 
 import { TaskListService } from '../task.service';
 import { Priority, PRIORITIES, Status, STATUSES, Task } from '../models/task.model';
@@ -25,12 +27,13 @@ interface EditDraft {
 @Component({
   selector: 'app-task-list',
   providers: [provideNativeDateAdapter()],
-  imports: [DatePipe, FormsModule, MatInputModule, MatDatepickerModule, MatFormFieldModule],
+  imports: [DatePipe, FormsModule, MatInputModule, MatDatepickerModule, MatFormFieldModule, MatButtonModule],
   templateUrl: './task-list.component.html',
   styleUrl: './task-list.component.css'
 })
 export class TaskListComponent {
   private readonly taskListService = inject(TaskListService);
+  private readonly confirm = inject(ConfirmService);
 
   readonly tasks = toSignal(this.taskListService.tasks$, { initialValue: [] as Task[] });
   readonly priorities = PRIORITIES;
@@ -146,20 +149,40 @@ export class TaskListComponent {
     this.draft = { ...this.draft, dueDate: null };
   }
 
-  // --- removal ---
-  removeTask(task: Task): void {
+  // --- removal (each asks first) ---
+  async removeTask(task: Task): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: 'Delete this task?', message: `“${task.title}” will be removed for good.`, confirmText: 'Delete task',
+    });
+    if (!ok) return;
     if (this.editingId() === task.id) this.cancelEdit();
     this.taskListService.removeTask(task.id);
   }
 
-  removeAllTasks() {
+  async removeAllTasks() {
+    const n = this.tasks().length;
+    const ok = await this.confirm.ask({
+      title: 'Empty your To-Do list?',
+      message: `All ${n} task${n === 1 ? '' : 's'} will be deleted, including unfinished ones. This can’t be undone.`,
+      confirmText: 'Delete all',
+    });
+    if (!ok) return;
     this.cancelEdit();
     this.taskListService.removeAll();
   }
 
-  removeCompletedTasks() {
-    this.taskListService.removeCompleted();
+  async removeCompletedTasks() {
+    const n = this.tasks().filter(t => t.status === 'Done').length;
+    if (!n) return;
+    const ok = await this.confirm.ask({
+      title: 'Remove completed tasks?',
+      message: `${n} completed task${n === 1 ? '' : 's'} will be deleted. This can’t be undone.`,
+      confirmText: 'Remove completed',
+    });
+    if (ok) this.taskListService.removeCompleted();
   }
+
+  readonly doneCount = computed(() => this.tasks().filter(t => t.status === 'Done').length);
 }
 
 function emptyDraft(): EditDraft {

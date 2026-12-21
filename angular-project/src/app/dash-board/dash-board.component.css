@@ -1,37 +1,18 @@
-.page {
-  background-color: var(--c-cream);
-  color: var(--c-ink);
-  padding: 2rem;
-  border-radius: 10px;
-  max-width: 1450px;
-  margin: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
+h3 { margin: 0; font-size: 1rem; }
 
-h2, h3, h4 { margin: 0; }
-h2 { color: var(--c-primary); }
-
-.card,
-.stat {
-  background: var(--c-surface);
-  border-radius: 14px;
-  padding: 1rem 1.25rem;
-  box-shadow: 0 2px 6px var(--c-shadow);
-}
+.card, .stat { padding: var(--space-4) var(--space-5); }
 
 /* Counts */
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   border-top: 6px solid var(--c-primary);
 }
 
@@ -40,7 +21,7 @@ h2 { color: var(--c-primary); }
   font-weight: 700;
 }
 
-.total-tasks-display { background: var(--c-primary); color: var(--c-on-primary); }
+.total-tasks-display { --mat-card-outlined-container-color: var(--c-primary); color: var(--c-on-primary); }
 .status-stat[data-status="To Do"] { border-top-color: var(--c-primary); }
 .status-stat[data-status="Doing"] { border-top-color: var(--c-accent); }
 .status-stat[data-status="Done"] { border-top-color: var(--c-green); }
@@ -102,7 +83,7 @@ h2 { color: var(--c-primary); }
 .due-lists {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .due-card { border-left: 6px solid var(--c-primary); }
@@ -149,19 +130,7 @@ h2 { color: var(--c-primary); }
 
 .none { margin: 0.75rem 0 0; opacity: 0.75; }
 
-/* Empty state */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.cta {
-  background: var(--c-primary);
-  color: var(--c-on-primary);
-  padding: 0.6rem 1.2rem;
-  border-radius: 999px;
-  text-decoration: none;
-  font-weight: 600;
+@media (max-width: 600px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .card, .stat { padding: var(--space-3) var(--space-4); }
 }

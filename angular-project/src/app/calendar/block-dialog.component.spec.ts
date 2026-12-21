@@ -4,6 +4,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { BlockDialogComponent } from './block-dialog.component';
 import { ScheduleService } from '../schedule.service';
 import { ScheduleStorage } from '../schedule-storage';
+import { ConfirmService } from '../shared/confirm-dialog.component';
 
 describe('BlockDialogComponent', () => {
   let schedule: ScheduleService;
@@ -18,6 +19,7 @@ describe('BlockDialogComponent', () => {
         { provide: ScheduleStorage, useValue: { load: () => [], save: () => {} } },
         { provide: MatDialogRef, useValue: { close } },
         { provide: MAT_DIALOG_DATA, useFactory: () => data(inject(ScheduleService)) },
+        { provide: ConfirmService, useValue: { ask: async () => true } },
       ],
     });
     schedule = TestBed.inject(ScheduleService);
@@ -50,7 +52,7 @@ describe('BlockDialogComponent', () => {
     expect(close).toHaveBeenCalled();
   });
 
-  it('edits an existing block, ignoring itself for overlaps, and deletes it', () => {
+  it('edits an existing block, ignoring itself for overlaps, and deletes it', async () => {
     const lab = { title: 'Lab', type: 'class' as const, dayOfWeek: 2 as const, start: '14:00', end: '16:00' };
     const f = open(s => ({ mode: 'edit', block: (s.addBlock(lab) as { block: unknown }).block }));
     const c = f.componentInstance;
@@ -61,7 +63,7 @@ describe('BlockDialogComponent', () => {
     c.save();
     expect(schedule.blocks.map(b => b.end)).toEqual(['17:00']);
 
-    c.remove();
+    await c.remove();
     expect(schedule.blocks).toEqual([]);
     expect(close).toHaveBeenCalledTimes(2);
   });

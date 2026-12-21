@@ -1,9 +1,10 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ScheduleImportComponent } from './schedule-import.component';
 import { ScheduleService } from '../schedule.service';
 import { TaskListService } from '../task.service';
 import { ScheduleStorage } from '../schedule-storage';
 import { TaskStorage } from '../task-storage';
+import { makePdf } from './pdf-text.spec';
 
 const text = `PHYS 120
 Lecture: Tue/Thu 1:00-2:20pm, Room 101
@@ -13,6 +14,7 @@ describe('ScheduleImportComponent', () => {
   let component: ScheduleImportComponent;
   let schedule: ScheduleService;
   let tasks: TaskListService;
+  let fixture: ComponentFixture<ScheduleImportComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -24,7 +26,7 @@ describe('ScheduleImportComponent', () => {
     });
     schedule = TestBed.inject(ScheduleService);
     tasks = TestBed.inject(TaskListService);
-    const fixture = TestBed.createComponent(ScheduleImportComponent);
+    fixture = TestBed.createComponent(ScheduleImportComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -59,5 +61,64 @@ describe('ScheduleImportComponent', () => {
   it('explains when a PDF has no text', () => {
     component.review('   ');
     expect(component.message()).toContain('no selectable text');
+  });
+
+  /** Fires the file input's change event as if the user picked `file` (or cancelled the picker). */
+  async function choose(file?: File) {
+    const input = fixture.nativeElement.querySelector('.pdf-input') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { configurable: true, value: file ? [file] : [] });
+    await component.onFile({ target: input } as unknown as Event);
+    fixture.detectChanges();
+  }
+  const shown = (sel: string) => (fixture.nativeElement as HTMLElement).querySelector(sel)?.textContent?.trim();
+
+  it('reads a chosen PDF and shows the review list', async () => {
+    const pdf = makePdf([
+      { text: 'PHYS 120', y: 700 },
+      { text: 'Lecture: Tue/Thu 1:00-2:20pm, Room 101', y: 680 },
+      { text: 'Assignment 2 due March 5, 2027', y: 660 },
+    ]);
+    await choose(new File([pdf], 'outline.pdf', { type: 'application/pdf' }));
+    expect(component.busy()).toBeFalse();
+    expect(shown('.file-name')).toBe('outline.pdf');
+    expect(shown('.import-message')).toBe('Found 2 class times and 1 deadline for PHYS 120. Untick anything you don’t want.');
+    expect(fixture.nativeElement.querySelectorAll('.found-blocks li').length).toBe(2);
+    expect(shown('.add-selected')).toBe('Add selected (3)');
+  });
+
+  it('turns away a file that is not a PDF', async () => {
+    await choose(new File(['hello'], 'notes.txt', { type: 'text/plain' }));
+    expect(shown('.import-message')).toContain('isn’t a PDF');
+    expect(component.blocks()).toEqual([]);
+  });
+
+  it('says so when the PDF cannot be read', async () => {
+    spyOn(console, 'warn');
+    await choose(new File(['%PDF-1.4 broken'], 'broken.pdf', { type: 'application/pdf' }));
+    expect(shown('.import-message')).toContain('Couldn’t read that PDF');
+    expect(component.busy()).toBeFalse();
+  });
+
+  it('does nothing when the picker is cancelled', async () => {
+    await choose();
+    expect(component.message()).toBe('');
+    expect(component.fileName()).toBe('');
+  });
+
+  it('flags a found class that overlaps an existing block, and Discard clears the review', () => {
+    schedule.addBlock({ title: 'Work shift', type: 'other', dayOfWeek: 2, start: '12:00', end: '14:00' });
+    component.review(text);
+    expect(component.blocks()[0].note).toBe('overlaps another block');
+    expect(component.blocks()[0].selected).toBeTrue();
+
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.discard') as HTMLButtonElement).click();
+    expect(component.blocks()).toEqual([]);
+    expect(component.deadlines()).toEqual([]);
+  });
+
+  it('reports when an outline has text but no dates or class times', () => {
+    component.review('Welcome to the course. Be kind to each other.');
+    expect(component.message()).toBe('No class times or dated deadlines were found in this outline.');
   });
 });

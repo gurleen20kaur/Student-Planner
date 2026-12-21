@@ -5,6 +5,7 @@ import { TaskListComponent } from './task-list.component';
 import { TaskListService } from '../task.service';
 import { TaskStorage } from '../task-storage';
 import { Task } from '../models/task.model';
+import { ConfirmService } from '../shared/confirm-dialog.component';
 
 class MemoryStorage extends TaskStorage {
   load(): Task[] { return []; }
@@ -206,5 +207,47 @@ describe('TaskListComponent', () => {
       expect(row(t).classList).not.toContain('overdue');
       expect(row(t).classList).not.toContain('due-today');
     }
+  });
+
+  describe('destructive actions ask first', () => {
+    let answer: boolean;
+    let ask: jasmine.Spy;
+    beforeEach(() => {
+      ask = spyOn(TestBed.inject(ConfirmService), 'ask').and.callFake(async () => answer);
+      service.addTask({ title: 'Essay' });
+      const done = service.addTask({ title: 'Quiz' })!;
+      service.setStatus(done.id, 'Done');
+    });
+    const click = async (sel: string) => {
+      await render();
+      (el.querySelector(sel) as HTMLButtonElement).click();
+      await render();
+    };
+
+    it('keeps every task when "Empty To Do List" is cancelled', async () => {
+      answer = false;
+      await click('#remove-all');
+      expect(ask).toHaveBeenCalledWith(jasmine.objectContaining({ message: jasmine.stringContaining('All 2 tasks') }));
+      expect(service.tasks.length).toBe(2);
+    });
+
+    it('empties the list once confirmed', async () => {
+      answer = true;
+      await click('#remove-all');
+      expect(service.tasks).toEqual([]);
+      expect(el.querySelector('.empty-state')?.textContent).toContain('No Tasks added yet');
+    });
+
+    it('asks before removing one task or the completed ones', async () => {
+      answer = false;
+      await click('.remove-btn');
+      await click('#remove-completed');
+      expect(ask).toHaveBeenCalledTimes(2);
+      expect(service.tasks.length).toBe(2);
+
+      answer = true;
+      await click('#remove-completed');
+      expect(service.tasks.map(t => t.title)).toEqual(['Essay']);
+    });
   });
 });

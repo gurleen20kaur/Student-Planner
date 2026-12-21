@@ -1,9 +1,11 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, Injectable, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
 import {
   CalendarDatePipe, CalendarDayViewComponent, CalendarEvent, CalendarMonthViewComponent, CalendarNextViewDirective,
   CalendarPreviousViewDirective, CalendarTodayDirective, CalendarView, CalendarWeekViewComponent, DateAdapter, provideCalendar,
+  CalendarDateFormatter, DateFormatterParams,
 } from 'angular-calendar';
 import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
 import { addHours, endOfMonth, endOfWeek, format, setHours, startOfDay, startOfMonth, startOfWeek } from 'date-fns';
@@ -27,12 +29,22 @@ const VIEW_LABELS: Record<CalendarView, string> = {
  * shows every task with a due date, click a day to add a task due then, click a task to edit it.
  * With `showSchedule`, weekly schedule blocks repeat on every week shown, and time slots add blocks.
  */
+/** "Mon" instead of "Monday" in the month header, so seven columns fit on a 375px phone. */
+@Injectable()
+class ShortDayFormatter extends CalendarDateFormatter {
+  override monthViewColumnHeader({ date, locale }: DateFormatterParams): string {
+    return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date);
+  }
+}
+
 @Component({
   selector: 'app-task-calendar',
-  providers: [provideCalendar({ provide: DateAdapter, useFactory: adapterFactory })],
+  providers: [provideCalendar({ provide: DateAdapter, useFactory: adapterFactory }, {
+    dateFormatter: { provide: CalendarDateFormatter, useClass: ShortDayFormatter },
+  })],
   imports: [
     CalendarPreviousViewDirective, CalendarTodayDirective, CalendarNextViewDirective,
-    CalendarMonthViewComponent, CalendarWeekViewComponent, CalendarDayViewComponent, CalendarDatePipe,
+    CalendarMonthViewComponent, CalendarWeekViewComponent, CalendarDayViewComponent, CalendarDatePipe, MatButtonModule,
   ],
   templateUrl: './task-calendar.component.html',
   styleUrl: './task-calendar.component.css',

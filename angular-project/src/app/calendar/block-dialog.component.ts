@@ -1,6 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { ConfirmService } from '../shared/confirm-dialog.component';
 
 import { ScheduleService } from '../schedule.service';
 import { BLOCK_TYPES, BlockType, DAY_NAMES, DayOfWeek, isTime, ScheduleBlock } from '../models/schedule-block.model';
@@ -13,68 +17,67 @@ export type BlockDialogData =
 /** Create, edit or delete a weekly schedule block. Overlaps are warned about, not blocked. */
 @Component({
   selector: 'app-block-dialog',
-  imports: [FormsModule, MatDialogModule],
+  imports: [FormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   template: `
     <h2 mat-dialog-title>{{ data.mode === 'add' ? 'Add schedule block' : 'Edit schedule block' }}</h2>
     <form (ngSubmit)="save()" (input)="error = ''" (change)="error = ''">
-      <mat-dialog-content class="grid">
-        <label class="wide">Title
-          <input name="title" class="blk-title" [(ngModel)]="title" required cdkFocusInitial />
-        </label>
-        <label>Type
-          <select name="type" class="blk-type" [(ngModel)]="type">
+      <mat-dialog-content class="dialog-grid">
+        <mat-form-field class="wide">
+          <mat-label>Title</mat-label>
+          <input matInput name="title" class="blk-title" [(ngModel)]="title" required cdkFocusInitial />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Type</mat-label>
+          <select matNativeControl name="type" class="blk-type" [(ngModel)]="type">
             @for (t of types; track t) { <option [ngValue]="t">{{ t }}</option> }
           </select>
-        </label>
-        <label>Day
-          <select name="day" class="blk-day" [(ngModel)]="dayOfWeek">
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Day</mat-label>
+          <select matNativeControl name="day" class="blk-day" [(ngModel)]="dayOfWeek">
             @for (d of days; track d; let i = $index) { <option [ngValue]="i">{{ d }}</option> }
           </select>
-        </label>
-        <label>Start <input type="time" name="start" class="blk-start" [(ngModel)]="start" required /></label>
-        <label>End <input type="time" name="end" class="blk-end" [(ngModel)]="end" required /></label>
-        <label>Location <input name="location" class="blk-location" [(ngModel)]="location" placeholder="Optional" /></label>
-        <label>Colour
-          <select name="color" class="blk-color" [(ngModel)]="color">
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Start</mat-label>
+          <input matInput type="time" name="start" class="blk-start" [(ngModel)]="start" required />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>End</mat-label>
+          <input matInput type="time" name="end" class="blk-end" [(ngModel)]="end" required />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Location (optional)</mat-label>
+          <input matInput name="location" class="blk-location" [(ngModel)]="location" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Colour</mat-label>
+          <select matNativeControl name="color" class="blk-color" [(ngModel)]="color">
             <option [ngValue]="undefined">By type</option>
             @for (c of colors; track c.value) { <option [ngValue]="c.value">{{ c.name }}</option> }
           </select>
-        </label>
+        </mat-form-field>
         @if (overlaps().length) {
-        <p class="wide blk-warning" role="status">
-          Overlaps with {{ overlapText() }}. You can still save it.
-        </p>
+        <p class="wide dialog-warning blk-warning" role="status">Overlaps with {{ overlapText() }}. You can still save it.</p>
         }
-        @if (error) { <p class="wide blk-error" role="alert">{{ error }}</p> }
+        @if (error) { <p class="wide dialog-error blk-error" role="alert">{{ error }}</p> }
       </mat-dialog-content>
       <mat-dialog-actions>
         @if (data.mode === 'edit') {
-        <button type="button" class="dlg-btn blk-delete" (click)="remove()">Delete</button>
+        <button matButton type="button" class="danger blk-delete" (click)="remove()">Delete</button>
         }
         <span class="spacer"></span>
-        <button type="button" class="dlg-btn blk-cancel" mat-dialog-close>Cancel</button>
-        <button type="submit" class="dlg-btn blk-save">{{ data.mode === 'add' ? 'Add' : 'Save' }}</button>
+        <button matButton="outlined" type="button" class="blk-cancel" mat-dialog-close>Cancel</button>
+        <button matButton="filled" type="submit" class="blk-save">{{ data.mode === 'add' ? 'Add' : 'Save' }}</button>
       </mat-dialog-actions>
     </form>
-  `,
-  styles: `
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
-    .wide { grid-column: 1 / -1; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--c-ink); }
-    input, select { height: 34px; border: 1px solid var(--c-line); border-radius: 8px; padding: 0 8px; font: inherit; }
-    .blk-warning { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--c-rose-soft); border: 1px solid var(--c-rose); color: var(--c-ink); }
-    .blk-error { margin: 0; color: var(--c-primary); font-weight: 600; }
-    .spacer { flex: 1; }
-    .dlg-btn { border: 1px solid transparent; border-radius: 999px; padding: 6px 16px; cursor: pointer; font-weight: 600; }
-    .blk-save { background: var(--c-primary); color: var(--c-on-primary); }
-    .blk-cancel { background: var(--c-surface); color: var(--c-ink); border-color: var(--c-line); }
-    .blk-delete { background: var(--c-rose-soft); color: var(--c-ink); border-color: var(--c-rose); }
   `,
 })
 export class BlockDialogComponent {
   readonly data = inject<BlockDialogData>(MAT_DIALOG_DATA);
   private readonly ref = inject(MatDialogRef<BlockDialogComponent>);
   private readonly schedule = inject(ScheduleService);
+  private readonly confirm = inject(ConfirmService);
 
   readonly types = BLOCK_TYPES;
   readonly days = DAY_NAMES;
@@ -113,9 +116,14 @@ export class BlockDialogComponent {
     this.ref.close(true);
   }
 
-  remove() {
-    if (!this.src) return;
-    this.schedule.removeBlock(this.src.id);
+  async remove() {
+    const block = this.src;
+    if (!block) return;
+    const ok = await this.confirm.ask({
+      title: 'Delete this block?', message: `“${block.title}” will be removed from every week.`, confirmText: 'Delete block',
+    });
+    if (!ok) return;
+    this.schedule.removeBlock(block.id);
     this.ref.close(true);
   }
 }

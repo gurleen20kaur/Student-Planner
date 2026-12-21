@@ -1,186 +1,172 @@
 <div class="page">
   <h2>My Daily To-Do's</h2>
 
-  <div class="task-input">
-    <form class="add-form" (ngSubmit)="addTask()">
-      <input type="text"
-             [(ngModel)]="newTask"
-             name="task"
-             id="task-input"
-             placeholder="Enter a task"
-             aria-label="Task title"
-             required />
-      <input type="text"
-             [(ngModel)]="newCourse"
-             name="course"
-             id="course-input"
-             placeholder="Course (optional)"
-             aria-label="Course or subject" />
-      <select id="set-priority" [(ngModel)]="newPriority" name="newPriority" title="Select Priority">
+  <form class="add-form" (ngSubmit)="addTask()" aria-label="Add a task">
+    <mat-form-field class="compact-field title-field">
+      <mat-label>Task title</mat-label>
+      <input matInput type="text" [(ngModel)]="newTask" name="task" id="task-input" required />
+    </mat-form-field>
+    <mat-form-field class="compact-field">
+      <mat-label>Course (optional)</mat-label>
+      <input matInput type="text" [(ngModel)]="newCourse" name="course" id="course-input" />
+    </mat-form-field>
+    <mat-form-field class="compact-field">
+      <mat-label>Priority</mat-label>
+      <select matNativeControl id="set-priority" [(ngModel)]="newPriority" name="newPriority">
         <option [ngValue]="undefined">No priority</option>
         @for (p of priorities; track p) {
         <option [ngValue]="p">{{ p }}</option>
         }
       </select>
-      <mat-form-field>
-        <mat-label>Due Date</mat-label>
-        <input matInput [matDatepicker]="picker" name="dueDate" [(ngModel)]="newDueDate">
-        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-        <mat-datepicker #picker></mat-datepicker>
-      </mat-form-field>
-      <button id="AddTask" type="submit">Add Task</button>
-    </form>
-  </div>
+    </mat-form-field>
+    <mat-form-field class="compact-field">
+      <mat-label>Due date</mat-label>
+      <input matInput [matDatepicker]="picker" name="dueDate" [(ngModel)]="newDueDate">
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+    <button matButton="filled" id="AddTask" type="submit">Add Task</button>
+  </form>
 
   @if (tasks().length > 0) {
-  <div class="toolbar" role="search">
-    <input type="search"
-           class="search-input"
-           placeholder="Search by title"
-           aria-label="Search tasks by title"
-           [ngModel]="query().search"
-           (ngModelChange)="setSearch($event)" />
-
-    <label class="toolbar-field">
-      Status
-      <select class="status-filter" [ngModel]="query().status" (ngModelChange)="setStatusFilter($event)">
+  <div class="toolbar" role="search" aria-label="Filter and sort tasks">
+    <mat-form-field class="compact-field search-field">
+      <mat-label>Search by title</mat-label>
+      <input matInput type="search" class="search-input" [ngModel]="query().search" (ngModelChange)="setSearch($event)" />
+    </mat-form-field>
+    <mat-form-field class="compact-field">
+      <mat-label>Status</mat-label>
+      <select matNativeControl class="status-filter" [ngModel]="query().status" (ngModelChange)="setStatusFilter($event)">
         <option [ngValue]="'All'">All</option>
         @for (s of statuses; track s) {
         <option [ngValue]="s">{{ s }}</option>
         }
       </select>
-    </label>
-
-    <label class="toolbar-field">
-      Priority
-      <select class="priority-filter" [ngModel]="query().priority" (ngModelChange)="setPriorityFilter($event)">
+    </mat-form-field>
+    <mat-form-field class="compact-field">
+      <mat-label>Priority</mat-label>
+      <select matNativeControl class="priority-filter" [ngModel]="query().priority" (ngModelChange)="setPriorityFilter($event)">
         <option [ngValue]="'All'">All</option>
         @for (p of priorities; track p) {
         <option [ngValue]="p">{{ p }}</option>
         }
         <option [ngValue]="'None'">None</option>
       </select>
-    </label>
-
-    <label class="toolbar-field">
-      Sort by
-      <select class="sort-select" [ngModel]="query().sortBy" (ngModelChange)="setSort($event)">
+    </mat-form-field>
+    <mat-form-field class="compact-field">
+      <mat-label>Sort by</mat-label>
+      <select matNativeControl class="sort-select" [ngModel]="query().sortBy" (ngModelChange)="setSort($event)">
         @for (o of sortOptions; track o.key) {
         <option [ngValue]="o.key">{{ o.label }}</option>
         }
       </select>
-    </label>
-    <button type="button"
-            class="small-btn direction-btn"
-            (click)="toggleDirection()"
+    </mat-form-field>
+    <button matButton="outlined" type="button" class="direction-btn" (click)="toggleDirection()"
             [attr.aria-label]="query().direction === 'asc' ? 'Sorted ascending, switch to descending' : 'Sorted descending, switch to ascending'">
       {{ query().direction === 'asc' ? '↑ Asc' : '↓ Desc' }}
     </button>
-
     @if (isFiltered()) {
-    <button type="button" class="small-btn clear-filters" (click)="clearFilters()">Clear filters</button>
+    <button matButton type="button" class="clear-filters" (click)="clearFilters()">Clear filters</button>
     }
   </div>
   }
 
-  <div class="listToDos">
-    @if (tasks().length === 0) {
-    <p class="empty-state">
-      No Tasks added yet<br />
-      Add one now!
-    </p>
-    } @else if (visibleTasks().length === 0) {
-    <p class="empty-state no-matches">No tasks match your filters.</p>
-    } @else {
-    <ul class="task-items">
-      @for (task of visibleTasks(); track task.id) {
-      @let due = dueState(task);
-      <li class="task-item"
-          [class.overdue]="due === 'overdue'"
-          [class.due-today]="due === 'today'"
-          [class.is-done]="task.status === 'Done'"
-          [attr.data-task-id]="task.id">
+  @if (tasks().length === 0) {
+  <div class="empty-state">
+    <p><strong>No Tasks added yet.</strong> Add one now with the form above.</p>
+  </div>
+  } @else if (visibleTasks().length === 0) {
+  <div class="empty-state no-matches">
+    <p>No tasks match your filters.</p>
+    <button matButton="outlined" type="button" (click)="clearFilters()">Show all tasks</button>
+  </div>
+  } @else {
+  <ul class="task-items" aria-label="Tasks">
+    @for (task of visibleTasks(); track task.id) {
+    @let due = dueState(task);
+    <li class="task-item" [class.overdue]="due === 'overdue'" [class.due-today]="due === 'today'"
+        [class.is-done]="task.status === 'Done'" [attr.data-task-id]="task.id">
 
-        @if (editingId() === task.id) {
-        <form class="edit-form" (ngSubmit)="saveEdit()" (keydown.escape)="cancelEdit()">
-          <input type="text"
-                 class="edit-title"
-                 name="editTitle"
-                 aria-label="Edit title"
-                 [(ngModel)]="draft.title" />
-          <input type="text"
-                 class="edit-course"
-                 name="editCourse"
-                 placeholder="Course"
-                 aria-label="Edit course"
-                 [(ngModel)]="draft.course" />
-          <select class="edit-status" name="editStatus" aria-label="Edit status" [(ngModel)]="draft.status">
+      @if (editingId() === task.id) {
+      <form class="edit-form" (ngSubmit)="saveEdit()" (keydown.escape)="cancelEdit()" [attr.aria-label]="'Edit ' + task.title">
+        <mat-form-field class="compact-field edit-title-field">
+          <mat-label>Title</mat-label>
+          <input matInput type="text" class="edit-title" name="editTitle" [(ngModel)]="draft.title" />
+        </mat-form-field>
+        <mat-form-field class="compact-field">
+          <mat-label>Course</mat-label>
+          <input matInput type="text" class="edit-course" name="editCourse" [(ngModel)]="draft.course" />
+        </mat-form-field>
+        <mat-form-field class="compact-field">
+          <mat-label>Status</mat-label>
+          <select matNativeControl class="edit-status" name="editStatus" [(ngModel)]="draft.status">
             @for (s of statuses; track s) {
             <option [ngValue]="s">{{ s }}</option>
             }
           </select>
-          <select class="edit-priority" name="editPriority" aria-label="Edit priority" [(ngModel)]="draft.priority">
+        </mat-form-field>
+        <mat-form-field class="compact-field">
+          <mat-label>Priority</mat-label>
+          <select matNativeControl class="edit-priority" name="editPriority" [(ngModel)]="draft.priority">
             <option [ngValue]="undefined">No priority</option>
             @for (p of priorities; track p) {
             <option [ngValue]="p">{{ p }}</option>
             }
           </select>
-          <mat-form-field class="edit-due-field">
-            <mat-label>Due Date</mat-label>
-            <input matInput class="edit-due" [matDatepicker]="editPicker" name="editDue" [(ngModel)]="draft.dueDate">
-            <mat-datepicker-toggle matIconSuffix [for]="editPicker"></mat-datepicker-toggle>
-            <mat-datepicker #editPicker></mat-datepicker>
-          </mat-form-field>
+        </mat-form-field>
+        <mat-form-field class="compact-field edit-due-field">
+          <mat-label>Due date</mat-label>
+          <input matInput class="edit-due" [matDatepicker]="editPicker" name="editDue" [(ngModel)]="draft.dueDate">
+          <mat-datepicker-toggle matIconSuffix [for]="editPicker"></mat-datepicker-toggle>
+          <mat-datepicker #editPicker></mat-datepicker>
+        </mat-form-field>
+        <div class="row-actions">
           @if (draft.dueDate) {
-          <button type="button" class="small-btn clear-due" (click)="clearDraftDueDate()">Clear date</button>
+          <button matButton type="button" class="clear-due" (click)="clearDraftDueDate()">Clear date</button>
           }
-          <button type="submit" class="small-btn save-btn">Save</button>
-          <button type="button" class="small-btn cancel-btn" (click)="cancelEdit()">Cancel</button>
-          @if (editError) {
-          <span class="edit-error" role="alert">{{ editError }}</span>
-          }
-        </form>
-        } @else {
-        <input type="checkbox"
-               class="done-checkbox"
-               [checked]="task.completed"
-               (change)="taskDone($event, task)"
+          <button matButton="filled" type="submit" class="save-btn">Save</button>
+          <button matButton="outlined" type="button" class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+        </div>
+        @if (editError) {
+        <span class="edit-error" role="alert">{{ editError }}</span>
+        }
+      </form>
+      } @else {
+      <div class="task-main">
+        <input type="checkbox" class="done-checkbox" [checked]="task.completed" (change)="taskDone($event, task)"
                [attr.aria-label]="'Mark ' + task.title + ' done'" />
-        <button type="button"
-                class="status-chip"
-                [class.status-todo]="task.status === 'To Do'"
-                [class.status-doing]="task.status === 'Doing'"
-                [class.status-done]="task.status === 'Done'"
-                [attr.aria-label]="'Status ' + task.status + '. Move to next status'"
-                title="Move to next status"
+        <button type="button" class="status-chip" [class.status-todo]="task.status === 'To Do'"
+                [class.status-doing]="task.status === 'Doing'" [class.status-done]="task.status === 'Done'"
+                [attr.aria-label]="'Status ' + task.status + '. Move to next status'" title="Move to next status"
                 (click)="advanceStatus(task)">{{ task.status }}</button>
         <span class="task-title" [class.done]="task.status === 'Done'">{{ task.title }}</span>
-        @if (task.course) {
-        <span class="course-badge">{{ task.course }}</span>
-        }
-        @if (task.priority) {
-        <span class="priority-badge" [attr.data-priority]="task.priority">{{ task.priority }}</span>
-        }
-        <span class="task-created" title="Created">{{ task.createdAt | date: 'shortDate' }}</span>
-        <span class="task-due" title="Due">{{ task.dueDate | date: 'shortDate' }}</span>
+      </div>
+      <div class="task-meta">
+        @if (task.course) { <span class="badge course-badge">{{ task.course }}</span> }
+        @if (task.priority) { <span class="badge priority-badge" [attr.data-priority]="task.priority">{{ task.priority }}</span> }
+        <span class="task-created" title="Created">Added {{ task.createdAt | date: 'shortDate' }}</span>
+        @if (task.dueDate) { <span class="task-due" title="Due">Due {{ task.dueDate | date: 'shortDate' }}</span> }
         @if (due === 'overdue') {
-        <span class="due-label overdue-label">Overdue</span>
+        <span class="badge due-label overdue-label">Overdue</span>
         } @else if (due === 'today') {
-        <span class="due-label today-label">Due today</span>
+        <span class="badge due-label today-label">Due today</span>
         }
-        <button type="button" class="small-btn edit-btn" (click)="startEdit(task)" [attr.aria-label]="'Edit ' + task.title">Edit</button>
-        <button type="button" class="remove-btn" (click)="removeTask(task)">Remove</button>
-        }
-      </li>
+      </div>
+      <div class="row-actions task-actions">
+        <button matButton="outlined" type="button" class="edit-btn" (click)="startEdit(task)" [attr.aria-label]="'Edit ' + task.title">Edit</button>
+        <button matButton type="button" class="danger remove-btn" (click)="removeTask(task)" [attr.aria-label]="'Remove ' + task.title">Remove</button>
+      </div>
       }
-    </ul>
+    </li>
     }
+  </ul>
+  }
 
-    @if (tasks().length > 0) {
-    <div class="action">
-      <button id="remove-all" type="button" (click)="removeAllTasks()">Empty To Do List</button>
-      <button id="remove-completed" type="button" (click)="removeCompletedTasks()">Remove Completed Tasks</button>
-    </div>
-    }
+  @if (tasks().length > 0) {
+  <div class="row-actions list-actions">
+    <button matButton="outlined" class="danger" id="remove-completed" type="button" [disabled]="!doneCount()"
+            (click)="removeCompletedTasks()">Remove Completed Tasks</button>
+    <button matButton="filled" class="danger" id="remove-all" type="button" (click)="removeAllTasks()">Empty To Do List</button>
   </div>
+  }
 </div>

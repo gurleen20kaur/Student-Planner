@@ -1,5 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { isSameDay } from 'date-fns';
 
 import { ScheduleService } from '../schedule.service';
@@ -16,18 +18,22 @@ interface Pick<T> { item: T; selected: boolean; note?: string }
  */
 @Component({
   selector: 'app-schedule-import',
-  imports: [DatePipe],
+  imports: [DatePipe, MatButtonModule, MatCardModule],
   template: `
-    <section class="import-card" aria-labelledby="import-heading">
+    <mat-card appearance="outlined" class="import-card" role="region" aria-labelledby="import-heading">
       <h3 id="import-heading">Import a course outline</h3>
       <p class="muted">Upload the PDF from your course page. Class times become weekly blocks and dated assignments,
         quizzes and exams become tasks. You choose what gets added.</p>
 
-      <label class="upload-btn">
-        {{ busy() ? 'Reading…' : 'Choose PDF' }}
-        <input type="file" class="pdf-input" accept="application/pdf,.pdf" [disabled]="busy()" (change)="onFile($event)" />
-      </label>
-      @if (fileName()) { <span class="file-name">{{ fileName() }}</span> }
+      <div class="upload-row">
+        <!-- A real button opens the hidden picker, so keyboard users get a normal focus ring and Enter/Space. -->
+        <button matButton="filled" type="button" class="upload-btn" [disabled]="busy()" (click)="picker.click()">
+          {{ busy() ? 'Reading…' : 'Choose PDF' }}
+        </button>
+        <input #picker type="file" class="pdf-input" accept="application/pdf,.pdf" tabindex="-1" aria-hidden="true"
+               [disabled]="busy()" (change)="onFile($event)" />
+        @if (fileName()) { <span class="file-name">{{ fileName() }}</span> }
+      </div>
 
       @if (message()) { <p class="import-message" role="status">{{ message() }}</p> }
 
@@ -62,35 +68,29 @@ interface Pick<T> { item: T; selected: boolean; note?: string }
           }
         </ul>
         }
-        <div class="actions">
-          <button type="button" class="add-selected" [disabled]="!selectedCount()" (click)="addSelected()">
+        <div class="row-actions">
+          <button matButton="filled" type="button" class="add-selected" [disabled]="!selectedCount()" (click)="addSelected()">
             Add selected ({{ selectedCount() }})
           </button>
-          <button type="button" class="discard" (click)="reset()">Discard</button>
+          <button matButton="outlined" type="button" class="discard" (click)="reset()">Discard</button>
         </div>
       </div>
       }
-    </section>
+    </mat-card>
   `,
   styles: `
-    .import-card { background: var(--c-cream); border-radius: 10px; margin: 1rem; padding: 1.5rem 2rem; max-width: 1450px;
-      border: 1px solid var(--c-line); color: var(--c-ink); }
-    h3 { margin: 0 0 .25rem; } h4 { margin: 1rem 0 .25rem; }
-    .muted { margin: 0 0 1rem; font-size: 14px; }
-    .upload-btn { display: inline-block; cursor: pointer; border-radius: 999px; padding: .5rem 1.1rem; font-weight: 600;
-      background: var(--c-primary); color: var(--c-on-primary); }
-    .upload-btn:focus-within { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+    .import-card { box-sizing: border-box; max-width: var(--page-max); margin: var(--space-4) auto; padding: var(--space-5) var(--space-6); }
+    h3 { margin: 0 0 var(--space-1); } h4 { margin: var(--space-4) 0 var(--space-1); }
+    .muted { margin: 0 0 var(--space-4); font-size: 14px; }
+    .upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
     .pdf-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    .file-name { margin-left: .75rem; font-size: 14px; }
+    .file-name { font-size: 14px; overflow-wrap: anywhere; }
     .import-message { font-weight: 600; }
-    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
-    li label { display: flex; gap: .5rem; align-items: baseline; font-size: 14px; }
-    .note { font-size: 12px; padding: 0 6px; border-radius: 999px; background: var(--c-rose-soft); border: 1px solid var(--c-rose); }
-    .actions { display: flex; gap: .5rem; margin-top: 1rem; }
-    .actions button { border-radius: 999px; padding: .45rem 1rem; font-weight: 600; cursor: pointer; border: 1px solid var(--c-line); }
-    .add-selected { background: var(--c-primary); color: var(--c-on-primary); border-color: var(--c-primary) !important; }
-    .add-selected:disabled { opacity: .5; cursor: default; }
-    .discard { background: var(--c-surface); color: var(--c-ink); }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
+    li label { display: flex; gap: var(--space-2); align-items: baseline; font-size: 14px; overflow-wrap: anywhere; }
+    .note { font-size: 12px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--c-rose-soft); border: 1px solid var(--c-rose); }
+    .row-actions { margin-top: var(--space-4); }
+    @media (max-width: 600px) { .import-card { margin: var(--space-2); padding: var(--space-4); } }
   `,
 })
 export class ScheduleImportComponent {

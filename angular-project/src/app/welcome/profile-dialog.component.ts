@@ -2,54 +2,54 @@ import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { UserService } from '../user.service';
 
 /** Signed-in profile: rename, switch to another profile, or sign out. */
 @Component({
   selector: 'app-profile-dialog',
-  imports: [FormsModule, MatDialogModule],
+  imports: [FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   template: `
     <h2 mat-dialog-title>Profile</h2>
     <mat-dialog-content>
       <form (ngSubmit)="saveName()" class="row">
-        <label for="profile-name">Display name</label>
-        <input id="profile-name" name="displayName" class="profile-name" [(ngModel)]="displayName" />
-        <button type="submit" class="btn save-name">Save name</button>
+        <mat-form-field class="compact-field">
+          <mat-label>Display name</mat-label>
+          <input matInput id="profile-name" name="displayName" class="profile-name" [(ngModel)]="displayName" />
+        </mat-form-field>
+        <button matButton="filled" type="submit" class="save-name">Save name</button>
       </form>
-      @if (error) { <p class="error" role="alert">{{ error }}</p> }
+      @if (error) { <p class="dialog-error error" role="alert">{{ error }}</p> }
 
       <h3>Switch user</h3>
       @if (others().length) {
-      <div class="profiles">
+      <div class="row-actions profiles">
         @for (u of others(); track u.id) {
-        <button type="button" class="btn switch-btn" (click)="switchTo(u.name)">{{ u.name }}</button>
+        <button matButton="outlined" type="button" class="switch-btn" (click)="switchTo(u.name)">{{ u.name }}</button>
         }
       </div>
       }
       <form (ngSubmit)="switchTo(newName)" class="row">
-        <label for="new-user">New profile</label>
-        <input id="new-user" name="newName" class="new-user" [(ngModel)]="newName" placeholder="Name" />
-        <button type="submit" class="btn add-user">Switch</button>
+        <mat-form-field class="compact-field">
+          <mat-label>New profile name</mat-label>
+          <input matInput id="new-user" name="newName" class="new-user" [(ngModel)]="newName" />
+        </mat-form-field>
+        <button matButton="filled" type="submit" class="add-user">Switch</button>
       </form>
     </mat-dialog-content>
     <mat-dialog-actions>
-      <button type="button" class="btn sign-out" (click)="signOut()">Sign out</button>
+      <button matButton type="button" class="danger sign-out" (click)="signOut()">Sign out</button>
       <span class="spacer"></span>
-      <button type="button" class="btn close" mat-dialog-close>Close</button>
+      <button matButton="outlined" type="button" class="close" mat-dialog-close>Close</button>
     </mat-dialog-actions>
   `,
   styles: `
-    h3 { margin: 1.25rem 0 .5rem; font-size: 1rem; color: var(--c-ink); }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-    .row label { width: 100%; font-size: 14px; color: var(--c-ink); }
-    input { flex: 1; min-width: 160px; height: 34px; border: 1px solid var(--c-line); border-radius: 8px; padding: 0 8px; font: inherit; }
-    .profiles { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
-    .btn { border-radius: 999px; padding: 6px 16px; font-weight: 600; cursor: pointer; border: 1px solid var(--c-line);
-      background: var(--c-surface); color: var(--c-ink); }
-    .save-name, .add-user { background: var(--c-primary); color: var(--c-on-primary); border-color: var(--c-primary); }
-    .sign-out { background: var(--c-rose-soft); border-color: var(--c-rose); }
-    .spacer { flex: 1; }
-    .error { color: var(--c-primary); font-weight: 600; margin: .25rem 0 0; }
+    h3 { margin: var(--space-5) 0 var(--space-2); font-size: 1rem; color: var(--c-ink); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-top: var(--space-2); }
+    .row mat-form-field { flex: 1 1 180px; }
+    .profiles { margin-bottom: var(--space-3); }
   `,
 })
 export class ProfileDialogComponent {

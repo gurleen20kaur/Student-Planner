@@ -8,10 +8,10 @@ import { signedInGuard, signedOutGuard } from './auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-  { path: 'welcome', component: WelcomeComponent, canActivate: [signedOutGuard] },
-  { path: 'dashboard', component: DashBoardComponent, canActivate: [signedInGuard] },
-  { path: 'todo', component: TaskListComponent, canActivate: [signedInGuard] },
-  { path: 'calendar', component: CalendarViewComponent, canActivate: [signedInGuard] },
-  { path: 'weekly-schedule', component: WeeklyViewComponent, canActivate: [signedInGuard] },
+  { path: 'welcome', component: WelcomeComponent, title: 'Sign in · Student Planner', canActivate: [signedOutGuard] },
+  { path: 'dashboard', component: DashBoardComponent, title: 'Dashboard · Student Planner', canActivate: [signedInGuard] },
+  { path: 'todo', component: TaskListComponent, title: 'To-Do · Student Planner', canActivate: [signedInGuard] },
+  { path: 'calendar', component: CalendarViewComponent, title: 'Calendar · Student Planner', canActivate: [signedInGuard] },
+  { path: 'weekly-schedule', component: WeeklyViewComponent, title: 'Weekly schedule · Student Planner', canActivate: [signedInGuard] },
   { path: '**', redirectTo: 'dashboard' },
 ];

@@ -1,23 +1,37 @@
 <div class="page">
-  <div class="btn-container" id="direction-btn">
-    <button mwlCalendarPreviousView [view]="view()" [(viewDate)]="viewDate">Previous</button>
-    <button mwlCalendarToday [(viewDate)]="viewDate">Today</button>
-    <button mwlCalendarNextView [view]="view()" [(viewDate)]="viewDate">Next</button>
-  </div>
-  <h3>{{ viewDate() | calendarDate: view() + 'ViewTitle' : 'en' }}</h3>
-  <div class="btn-container" id="view-btn">
-    @for (v of views(); track v) {
-    <button (click)="setView(v)" [class.active]="view() === v">{{ labels[v] }}</button>
-    }
-    @if (showSchedule()) {
-    <button class="add-block-btn" (click)="newBlock()">+ Add block</button>
-    }
+  <div class="cal-toolbar">
+    <div class="row-actions" id="direction-btn" role="group" aria-label="Move through dates">
+      <button matButton="outlined" mwlCalendarPreviousView [view]="view()" [(viewDate)]="viewDate">Previous</button>
+      <button matButton="outlined" mwlCalendarToday [(viewDate)]="viewDate">Today</button>
+      <button matButton="outlined" mwlCalendarNextView [view]="view()" [(viewDate)]="viewDate">Next</button>
+    </div>
+    <h3 class="cal-title" aria-live="polite">{{ viewDate() | calendarDate: view() + 'ViewTitle' : 'en' }}</h3>
+    <div class="row-actions" id="view-btn" role="group" aria-label="Calendar view">
+      @for (v of views(); track v) {
+      <button [matButton]="view() === v ? 'filled' : 'outlined'" (click)="setView(v)" [class.active]="view() === v"
+              [attr.aria-pressed]="view() === v">{{ labels[v] }}</button>
+      }
+      @if (showSchedule()) {
+      <button matButton="tonal" class="add-block-btn" (click)="newBlock()">+ Add block</button>
+      }
+    </div>
   </div>
   @if (showSchedule()) {
   <p class="hint">Click a time slot to add a class or study block, or a day heading to add a task due then. Click anything to edit it.</p>
   } @else {
   <p class="hint">Click a day to add a task due then. Click a task to edit it.</p>
   }
+  @if (!events().length) {
+  <div class="empty-state cal-empty">
+    @if (showSchedule()) {
+    <p>Nothing scheduled yet. Add your classes with <strong>+ Add block</strong>, or import a course outline below.</p>
+    } @else {
+    <p>No tasks with due dates yet. Click a day to add one, or give a task a due date on the To-Do page.</p>
+    }
+  </div>
+  }
+
+  <div class="cal-scroll">
 
   @switch (view()) {
   @case (CalendarView.Month) {
@@ -37,4 +51,5 @@
                          (eventClicked)="edit($event.event)" />
   }
   }
+  </div>
 </div>

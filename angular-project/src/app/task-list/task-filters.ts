@@ -1,4 +1,4 @@
-import { isBefore, isSameDay, startOfDay } from 'date-fns';
+import { addHours, endOfDay, isBefore, isSameDay, startOfDay } from 'date-fns';
 import { Priority, Status, Task } from '../models/task.model';
 
 export type StatusFilter = Status | 'All';
@@ -31,6 +31,24 @@ export function dueState(task: Task, now: Date = new Date()): DueState {
   if (isSameDay(task.dueDate, now)) return 'today';
   if (isBefore(startOfDay(task.dueDate), startOfDay(now))) return 'overdue';
   return null;
+}
+
+/**
+ * Unfinished tasks whose due day touches the next 24 hours, soonest first.
+ * Due dates have no time, so a task due today or tomorrow counts; overdue ones are left to the red highlight.
+ */
+export function dueSoon(tasks: readonly Task[], now: Date = new Date()): Task[] {
+  const limit = addHours(now, 24);
+  return tasks
+    .filter(t => t.dueDate && t.status !== 'Done' && !isBefore(endOfDay(t.dueDate), now) && !isBefore(limit, startOfDay(t.dueDate)))
+    .sort((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime());
+}
+
+/** Snackbar text for {@link dueSoon}: names up to two tasks, then counts the rest. */
+export function reminderText(due: readonly Task[]): string {
+  const names = due.slice(0, 2).map(t => `“${t.title}”`).join(', ');
+  const more = due.length > 2 ? ` and ${due.length - 2} more` : '';
+  return `${due.length === 1 ? '1 task is' : `${due.length} tasks are`} due within 24 hours: ${names}${more}`;
 }
 
 export function filterTasks(tasks: readonly Task[], query: Pick<TaskQuery, 'status' | 'priority' | 'search'>): Task[] {
