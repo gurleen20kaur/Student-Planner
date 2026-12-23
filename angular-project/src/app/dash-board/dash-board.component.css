@@ -1,9 +1,136 @@
-.page {
-  background-color: whitesmoke;
-  padding: 2rem;
-  border-radius: 10px;
-  max-width: 1450px;
-  margin: 1rem;
+h3 { margin: 0; font-size: 1rem; }
+
+.card, .stat { padding: var(--space-4) var(--space-5); }
+
+/* Counts */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-4);
+}
+
+.stat {
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
+  border-top: 6px solid var(--c-primary);
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.total-tasks-display { --mat-card-outlined-container-color: var(--c-primary); color: var(--c-on-primary); }
+.status-stat[data-status="To Do"] { border-top-color: var(--c-primary); }
+.status-stat[data-status="Doing"] { border-top-color: var(--c-accent); }
+.status-stat[data-status="Done"] { border-top-color: var(--c-green); }
+
+/* Progress */
+.progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.progress-track,
+.priority-bar {
+  display: block;
+  background: var(--c-cream);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-track { height: 18px; }
+
+.progress-fill,
+.priority-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--c-green);
+  transition: width 0.3s ease;
+}
+
+/* Priority */
+.priority-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.priority-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 32px;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.priority-bar { height: 12px; }
+.priority-count { text-align: right; font-weight: 600; }
+
+.priority-row[data-priority="High"] .priority-bar-fill { background: var(--c-rose); }
+.priority-row[data-priority="Medium"] .priority-bar-fill { background: var(--c-accent); }
+.priority-row[data-priority="Low"] .priority-bar-fill { background: var(--c-green); }
+.priority-row[data-priority="None"] .priority-bar-fill { background: var(--c-primary); opacity: 0.5; }
+
+/* Due lists */
+.due-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.due-card { border-left: 6px solid var(--c-primary); }
+.due-card[data-section="overdue"] { border-left-color: var(--c-rose); }
+.due-card[data-section="today"] { border-left-color: var(--c-accent); }
+
+.count-badge {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-size: 0.8em;
+  text-align: center;
+}
+
+.due-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.due-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.due-title { font-weight: 600; flex: 1; }
+
+.due-course {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--c-cream);
+}
+
+.due-date { font-size: 13px; }
+
+.none { margin: 0.75rem 0 0; opacity: 0.75; }
+
+@media (max-width: 600px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .card, .stat { padding: var(--space-3) var(--space-4); }
 }

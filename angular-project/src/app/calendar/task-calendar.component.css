@@ -1,0 +1,17 @@
+.cal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cal-title { margin: 0; font-size: 1.15rem; }
+
+.hint { margin: 0; font-size: 14px; }
+
+@media (max-width: 600px) {
+  .cal-toolbar { flex-direction: column; align-items: stretch; }
+  .cal-toolbar .row-actions > button { flex: 1; min-width: 0; padding: 0 var(--space-2); }
+  .cal-title { text-align: center; }
+}

@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Priority, Status, Task } from './models/task.model';
+import { Priority, PRIORITIES, Status, STATUSES, Task } from './models/task.model';
+import { UserService } from './user.service';
 
 /**
  * Where TaskListService keeps tasks between visits.
@@ -13,17 +14,19 @@ export abstract class TaskStorage {
   abstract save(tasks: Task[]): void;
 }
 
+/** Base key; each signed-in user's tasks live under `${TASKS_STORAGE_KEY}:${userId}`. */
 export const TASKS_STORAGE_KEY = 'student-planner.tasks.v1';
-
-const STATUSES: readonly Status[] = ['To Do', 'Doing', 'Done'];
-const PRIORITIES: readonly Priority[] = ['Low', 'Medium', 'High'];
 
 @Injectable({ providedIn: 'root' })
 export class LocalStorageTaskStorage extends TaskStorage {
+  private readonly users = inject(UserService);
+
   load(): Task[] {
+    const key = this.users.storageKey(TASKS_STORAGE_KEY);
+    if (!key) return [];
     let raw: string | null;
     try {
-      raw = localStorage.getItem(TASKS_STORAGE_KEY);
+      raw = localStorage.getItem(key);
     } catch {
       return [];
     }
@@ -42,8 +45,10 @@ export class LocalStorageTaskStorage extends TaskStorage {
   }
 
   save(tasks: Task[]): void {
+    const key = this.users.storageKey(TASKS_STORAGE_KEY);
+    if (!key) return;
     try {
-      localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+      localStorage.setItem(key, JSON.stringify(tasks));
     } catch {
       console.warn('Tasks could not be saved to this browser.');
     }
@@ -64,9 +69,12 @@ export function reviveTask(value: unknown): Task | null {
   const status = STATUSES.includes(v['status'] as Status) ? (v['status'] as Status) : 'To Do';
   const priority = PRIORITIES.includes(v['priority'] as Priority) ? (v['priority'] as Priority) : undefined;
 
+  const course = typeof v['course'] === 'string' && v['course'].trim() ? v['course'].trim() : undefined;
+
   return {
     id: v['id'],
     title: v['title'],
+    course,
     completed: status === 'Done',
     status,
     priority,

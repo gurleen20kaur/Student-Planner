@@ -1,38 +1,16 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { DateAdapter, CalendarModule, provideCalendar, CalendarPreviousViewDirective, CalendarTodayDirective, CalendarNextViewDirective, CalendarMonthViewComponent, CalendarWeekViewComponent, CalendarDayViewComponent, CalendarEvent, CalendarView, CalendarDatePipe } from 'angular-calendar';
-import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
-
+import { CalendarView } from 'angular-calendar';
+import { TaskCalendarComponent } from '../calendar/task-calendar.component';
+import { ScheduleImportComponent } from '../schedule-import/schedule-import.component';
 
 @Component({
   selector: 'app-weekly-view',
-  imports: [CalendarModule, CommonModule, CalendarPreviousViewDirective, CalendarTodayDirective, CalendarNextViewDirective, CalendarWeekViewComponent, CalendarDayViewComponent, CalendarDatePipe],
-  providers: [
-    provideCalendar({
-      provide: DateAdapter,
-      useFactory: adapterFactory,
-    }),
-  ],
-  templateUrl: './weekly-view.component.html',
-  styleUrl: './weekly-view.component.css'
+  imports: [TaskCalendarComponent, ScheduleImportComponent],
+  template: `
+    <app-task-calendar [views]="views" [showSchedule]="true" />
+    <app-schedule-import />
+  `,
 })
 export class WeeklyViewComponent {
-  readonly CalendarView = CalendarView;
-  view: CalendarView = CalendarView.Week;
-  viewDate = new Date();
-  activeDayIsOpen = true;
-  events: CalendarEvent[] = [
-    {
-      start: new Date(),
-      title: 'An event',
-    },
-  ];
-
-  setView(view: CalendarView) {
-    this.view = view;
-  }
-
-  closeOpenMonthViewDay() {
-    this.activeDayIsOpen = false;
-  }
+  readonly views = [CalendarView.Week, CalendarView.Day];
 }

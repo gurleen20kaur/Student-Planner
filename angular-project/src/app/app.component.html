@@ -1,14 +1,24 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
 <main>
-  <div class="nav-bar">
-    <h4 id="logo">Student Planner</h4>
-    <button id="UserLogin" type="button">UserLogin</button>
-  </div>
-  <nav class="Tabs">
-    <a routerLinkActive="active" routerLink="/dashboard" class="tab" id="dashboardTab">Dashboard</a>
-    <a routerLinkActive="active" routerLink="/todo" class="tab" id="todoTab">My Daily To-Do's</a>
-    <a routerLinkActive="active" routerLink="/calendar" class="tab" id="calendarTab">My Calendar</a>
-    <a routerLinkActive="active" routerLink="/weekly-schedule" class="tab" id="weeklyTab">My Weekly Schedule</a>
+  <header class="nav-bar">
+    <span id="logo">Student Planner</span>
+    @if (users.current(); as user) {
+    <button matButton="outlined" id="UserLogin" type="button" (click)="openProfile()" [attr.aria-label]="'Profile: ' + user.name">{{ user.name }}</button>
+    } @else {
+    <a matButton="outlined" id="UserLogin" routerLink="/welcome">Sign in</a>
+    }
+  </header>
+  @if (users.current(); as user) {
+  <nav mat-tab-nav-bar class="Tabs" [tabPanel]="tabPanel" mat-stretch-tabs="false" aria-label="Sections">
+    @for (link of links; track link.path) {
+    <a mat-tab-link [routerLink]="link.path" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive" [id]="link.id">
+      <span class="long">{{ link.label }}</span><span class="short" aria-hidden="true">{{ link.short }}</span>
+    </a>
+    }
   </nav>
-  <h1>Welcome {{ userName }} to your Task List!</h1>
-  <router-outlet></router-outlet>
+  <h1>Welcome {{ user.name }} to your Task List!</h1>
+  }
+  <mat-tab-nav-panel #tabPanel id="main-content" tabindex="-1">
+    <router-outlet></router-outlet>
+  </mat-tab-nav-panel>
 </main>

@@ -1,5 +1,166 @@
 /* You can add global styles to this file, and also import other style files */
 @import "../node_modules/angular-calendar/css/angular-calendar.css";
 
+/* Palette: every colour in the app is one of these five, or a mix of them. */
+:root {
+  --c-primary: #4D2FA2; /* purple: brand, text, primary actions, To Do */
+  --c-accent: #73C5E2;  /* sky: Doing, due today, Medium */
+  --c-rose: #D08093;    /* rose: overdue, High, destructive */
+  --c-cream: #EDF5D6;   /* cream: page surfaces, text on purple */
+  --c-green: #81CD6A;   /* green: Done, progress, Low */
+
+  --c-ink: var(--c-primary);
+  --c-on-primary: var(--c-cream);
+  --c-surface: color-mix(in srgb, var(--c-accent) 12%, var(--c-cream));   /* cards and rows on the cream page */
+  --c-hover: color-mix(in srgb, var(--c-accent) 30%, var(--c-cream));
+  --c-line: color-mix(in srgb, var(--c-primary) 25%, var(--c-cream));
+  /* rose is too light for small purple text (3.6:1), so rose items use this tint + a rose border */
+  --c-rose-soft: color-mix(in srgb, var(--c-rose) 35%, var(--c-cream));
+  --c-shadow: rgba(77, 47, 162, 0.12); /* primary at 12% */
+
+  /* Spacing, shape and depth: use these instead of one-off values */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-pill: 999px;
+  --shadow-card: 0 2px 6px var(--c-shadow);
+  --page-max: 1200px;
+}
+
+/* Angular Material (prebuilt theme) mapped onto the palette */
+html {
+  color-scheme: light;
+  --mat-sys-primary: var(--c-primary);
+  --mat-sys-on-primary: var(--c-cream);
+  --mat-sys-primary-container: var(--c-accent);
+  --mat-sys-on-primary-container: var(--c-primary);
+  --mat-sys-secondary: var(--c-primary);
+  --mat-sys-on-secondary: var(--c-cream);
+  --mat-sys-secondary-container: var(--c-accent);
+  --mat-sys-on-secondary-container: var(--c-primary);
+  --mat-sys-tertiary: var(--c-green);
+  --mat-sys-on-tertiary: var(--c-primary);
+  --mat-sys-background: var(--c-cream);
+  --mat-sys-on-background: var(--c-primary);
+  --mat-sys-surface: var(--c-cream);
+  --mat-sys-surface-bright: var(--c-cream);
+  --mat-sys-surface-dim: var(--c-hover);
+  --mat-sys-surface-container-lowest: var(--c-cream);
+  --mat-sys-surface-container-low: var(--c-surface);
+  --mat-sys-surface-container: var(--c-surface);
+  --mat-sys-surface-container-high: var(--c-surface);
+  --mat-sys-surface-container-highest: var(--c-surface);
+  --mat-sys-surface-variant: var(--c-surface);
+  --mat-sys-on-surface: var(--c-primary);
+  --mat-sys-on-surface-variant: var(--c-primary);
+  --mat-sys-outline: var(--c-primary);
+  --mat-sys-outline-variant: var(--c-line);
+  --mat-sys-inverse-surface: var(--c-primary);
+  --mat-sys-inverse-on-surface: var(--c-cream);
+  --mat-sys-error: var(--c-rose);
+  --mat-sys-on-error: var(--c-primary);
+  --mat-sys-shadow: var(--c-primary);
+  --mat-sys-scrim: var(--c-primary);
+}
+
+body { background: var(--c-cream); color: var(--c-ink); }
+input, select, textarea { color: var(--c-ink); accent-color: var(--c-primary); }
+
+/* Shared layout pieces used by every page */
+.page {
+  box-sizing: border-box;
+  background: var(--c-cream);
+  color: var(--c-ink);
+  max-width: var(--page-max);
+  margin: var(--space-4) auto;
+  padding: var(--space-6);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.page h2 { margin: 0; color: var(--c-primary); }
+.empty-state {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3);
+  padding: var(--space-5); border: 1px dashed var(--c-line); border-radius: var(--radius); background: var(--c-surface);
+}
+.empty-state p { margin: 0; }
+.badge {
+  display: inline-block; font-size: 12px; line-height: 1.6; padding: 0 var(--space-2);
+  border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink);
+}
+.row-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.danger.mat-mdc-button-base:not(:disabled) { --mat-button-outlined-outline-color: var(--c-rose); --mat-button-filled-container-color: var(--c-rose-soft); --mat-button-filled-label-text-color: var(--c-ink); --mat-button-outlined-label-text-color: var(--c-ink); --mat-button-text-label-text-color: var(--c-ink); }
+mat-card.mat-mdc-card { --mat-card-outlined-container-color: var(--c-surface); --mat-card-outlined-outline-color: var(--c-line); --mat-card-outlined-container-shape: var(--radius); box-shadow: var(--shadow-card); }
+.mat-mdc-form-field { --mat-form-field-outlined-container-shape: var(--radius-sm); }
+/* Fields that sit in a row of controls: no reserved hint space below */
+.compact-field .mat-mdc-form-field-subscript-wrapper { display: none; }
+
+/* Reminder snackbar: dark ink with the accent action, not the theme's default magenta */
+.mat-mdc-snack-bar-container {
+  --mat-snack-bar-container-color: var(--c-ink);
+  --mat-snack-bar-supporting-text-color: var(--c-cream);
+  --mat-snack-bar-button-color: var(--c-accent);
+}
+
+/* Dialog bodies: two columns of fields, one on phones */
+.mat-mdc-dialog-content.dialog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); padding-top: var(--space-3) !important; }
+.dialog-grid > .wide { grid-column: 1 / -1; }
+.dialog-error { margin: 0; color: var(--c-primary); font-weight: 600; }
+.dialog-warning { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--c-rose-soft); border: 1px solid var(--c-rose); }
+.spacer { flex: 1; }
+@media (max-width: 480px) { .mat-mdc-dialog-content.dialog-grid { grid-template-columns: 1fr; } }
+
+/* Keyboard focus is always visible (primary meets 3:1 on cream) */
+:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.mat-mdc-button-base:focus-visible { outline: none; } /* Material draws its own focus ring */
+
+@media (max-width: 600px) {
+  .page { margin: var(--space-2); padding: var(--space-4); gap: var(--space-4); border-radius: var(--radius-sm); }
+}
+
+/* angular-calendar mapped onto the palette */
+.cal-month-view, .cal-week-view { background-color: var(--c-cream); color: var(--c-ink); }
+.cal-month-view .cal-days, .cal-month-view .cal-days .cal-cell-row,
+.cal-week-view, .cal-week-view .cal-day-headers, .cal-week-view .cal-all-day-events,
+.cal-week-view .cal-time-events { border-color: var(--c-line); }
+.cal-month-view .cal-day-cell:not(:last-child),
+.cal-week-view .cal-day-headers .cal-header:not(:last-child) { border-right-color: var(--c-line); }
+.cal-week-view .cal-day-headers .cal-header:first-child,
+.cal-week-view .cal-day-column { border-left-color: var(--c-line); }
+.cal-week-view .cal-hour:not(:last-child) .cal-hour-segment,
+.cal-week-view .cal-hour:last-child :not(:last-child) .cal-hour-segment { border-bottom-color: var(--c-line); }
+.cal-month-view .cal-cell-row:hover, .cal-week-view .cal-hour-odd { background-color: var(--c-surface); }
+.cal-month-view .cal-cell-row .cal-cell:hover, .cal-month-view .cal-cell.cal-has-events.cal-open,
+.cal-week-view .cal-day-headers .cal-header:hover, .cal-week-view .cal-drag-over .cal-hour-segment,
+.cal-week-view .cal-time-events .cal-day-columns:not(.cal-resize-active) .cal-hour-segment:hover { background-color: var(--c-hover); }
+.cal-month-view .cal-day-cell.cal-today, .cal-week-view .cal-header.cal-today { background-color: color-mix(in srgb, var(--c-green) 30%, var(--c-cream)); }
+.cal-month-view .cal-day-cell.cal-weekend .cal-day-number,
+.cal-week-view .cal-header.cal-weekend span { color: var(--c-primary); }
+.cal-month-view .cal-day-badge { background-color: var(--c-primary); color: var(--c-cream); }
+.cal-month-view .cal-event { background-color: var(--c-accent); border-color: var(--c-primary); }
+.cal-week-view .cal-event { background-color: var(--c-accent); border-color: var(--c-primary); color: var(--c-primary); }
+.cal-month-view .cal-open-day-events { background-color: var(--c-primary); color: var(--c-cream); box-shadow: inset 0 0 15px 0 var(--c-shadow); }
+.cal-week-view .cal-current-time-marker { background-color: var(--c-rose); }
+.cal-tooltip-inner { background-color: var(--c-primary); color: var(--c-cream); }
+.cal-tooltip.cal-tooltip-top .cal-tooltip-arrow { border-top-color: var(--c-primary); }
+.cal-tooltip.cal-tooltip-right .cal-tooltip-arrow { border-right-color: var(--c-primary); }
+.cal-tooltip.cal-tooltip-bottom .cal-tooltip-arrow { border-bottom-color: var(--c-primary); }
+.cal-tooltip.cal-tooltip-left .cal-tooltip-arrow { border-left-color: var(--c-primary); }
+
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Week view needs ~90px per day; on phones it scrolls sideways inside its card instead of squashing */
+.cal-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 700px) { .cal-scroll .cal-week-view { min-width: 640px; } }
+
+/* Completed tasks on the calendar (class set by task-events.ts) */
+.cal-task-done { opacity: 0.55; }
+.cal-week-view .cal-task-done .cal-event-title,
+.cal-day-view .cal-task-done .cal-event-title { text-decoration: line-through; }
